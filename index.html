@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revision Technologue - Ressources Pédagogiques</title>
+    <meta name="description"
+        content="Plateforme de ressources pédagogiques pour les technologues - Cours, Examens, Exercices et Corrigés">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="loadFolder('/Revision Technologue'); return false;">
+                <span class="logo-icon">📚</span>
+                <span class="logo-text">Revision<span class="highlight">Tech</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="#" class="nav-link" onclick="filterByCategory('cours'); return false;">Cours</a>
+                <a href="#" class="nav-link" onclick="filterByCategory('examens'); return false;">Examens</a>
+                <a href="#" class="nav-link" onclick="filterByCategory('exercices'); return false;">Exercices</a>
+                <a href="#" class="nav-link" onclick="filterByCategory('corriges'); return false;">Corrigés</a>
+            </div>
+            <button class="mobile-menu-btn" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">🎓 Concours Technologue</div>
+            <h1 class="hero-title">
+                Ressources Pédagogiques
+                <span class="gradient-text">Revision Technologue</span>
+            </h1>
+            <p class="hero-description">
+                Accédez à tous vos fichiers PDF directement depuis Dropbox.
+                Cliquez sur un dossier pour l'explorer ou sur un fichier pour le visualiser.
+            </p>
+            <div class="hero-actions">
+                <a href="#content" class="btn btn-primary">
+                    <span>Explorer les Fichiers</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="floating-cards">
+                <div class="floating-card card-1">
+                    <span class="card-icon">📁</span>
+                    <span class="card-text">Dossiers</span>
+                </div>
+                <div class="floating-card card-2">
+                    <span class="card-icon">📄</span>
+                    <span class="card-text">PDFs</span>
+                </div>
+                <div class="floating-card card-3">
+                    <span class="card-icon">☁️</span>
+                    <span class="card-text">Dropbox</span>
+                </div>
+                <div class="floating-card card-4">
+                    <span class="card-icon">🔗</span>
+                    <span class="card-text">Liens Directs</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="content">
+        <div class="container">
+            <!-- Breadcrumb -->
+            <div class="breadcrumb-container">
+                <nav class="breadcrumb" id="breadcrumb">
+                    <a href="#" onclick="loadFolder('/Revision Technologue'); return false;">🏠 Accueil</a>
+                </nav>
+            </div>
+
+            <!-- Category Filters -->
+            <div class="category-filters">
+                <button class="filter-btn active" onclick="loadFolder('/Revision Technologue')">
+                    <span>📁</span> Tous les dossiers
+                </button>
+                <button class="filter-btn" onclick="filterByCategory('cours')">
+                    <span>📖</span> Cours
+                </button>
+                <button class="filter-btn" onclick="filterByCategory('examens')">
+                    <span>📝</span> Examens
+                </button>
+                <button class="filter-btn" onclick="filterByCategory('exercices')">
+                    <span>✏️</span> Exercices
+                </button>
+                <button class="filter-btn" onclick="filterByCategory('corriges')">
+                    <span>✅</span> Corrigés
+                </button>
+            </div>
+
+            <!-- Folders Section -->
+            <section class="folders-section" id="folders-section">
+                <h2 class="section-subtitle">📁 Dossiers</h2>
+                <div class="folders-grid" id="folders-grid">
+                    <!-- Folders loaded dynamically from Dropbox -->
+                </div>
+            </section>
+
+            <!-- Files Section -->
+            <section class="files-section" id="files-section">
+                <h2 class="section-subtitle">📄 Fichiers PDF</h2>
+                <div class="files-grid" id="files-grid">
+                    <!-- Files loaded dynamically from Dropbox -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="logo-icon">📚</span>
+                    <span class="logo-text">Revision<span class="highlight">Tech</span></span>
+                    <p>Ressources pédagogiques pour la préparation au concours technologue</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 Revision Technologue. Connecté à Dropbox.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- PDF.js for reliable PDF rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <script src="app.js"></script>
+</body>
+
+</html>
