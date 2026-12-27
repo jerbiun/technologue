@@ -119,6 +119,11 @@ code{background:#eef2ff;color:#3730a3;padding:.1em .35em;border-radius:6px;font-
 .correction ol,.correction ul{padding-left:22px}
 .correction blockquote{margin:12px 0;padding:14px 18px;background:#eef2ff;border-left:5px solid var(--accent);border-radius:0 12px 12px 0;line-height:1.7;font-size:15px}
 .correction .tip{margin-top:16px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:13px 16px;font-size:14px;line-height:1.65}
+.correction pre{background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:12px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:12px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.correction table:not(.chess){border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+.correction table:not(.chess) th,.correction table:not(.chess) td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.correction table:not(.chess) th{background:#eef2ff;color:#3730a3}
+.correction table:not(.chess) tr:nth-child(even) td{background:#f8fafc}
 .pending{text-align:center;padding:14px 6px 4px}
 .pending .big{font-size:44px}
 .pending p{color:var(--muted);line-height:1.7;max-width:560px;margin:10px auto 0}
