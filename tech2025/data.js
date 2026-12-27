@@ -78,21 +78,139 @@ window.TECH2025 = {
                 <div class="tip">📝 <strong>À retenir :</strong> <code>board[i]</code> = colonne de la reine sur la ligne <code>i</code>. C'est la représentation imposée dès la Partie 2 (Q04–Q05).</div>
               `,
             },
-            { id: "q03", label: "Q03", title: "Condition de diagonale : formule unique avec abs()", status: "todo", images: ["fb_photo_003.jpg"],
+            { id: "q03", label: "Q03", title: "Condition de diagonale : formule unique avec abs()", status: "done", images: ["fb_photo_003.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <blockquote><strong>Même diagonale ⟺ abs(r1 − r2) = abs(c1 − c2)</strong><br>Autrement dit : l'écart entre les lignes est égal à l'écart entre les colonnes (en valeur absolue).</blockquote>
+                <h4>📝 Déduction (à écrire sur la copie)</h4>
+                <ol>
+                <li><strong>Diagonale principale :</strong> (r1−c1) = (r2−c2) ⟹ r1−r2 = c1−c2 ⟹ <code>abs(r1−r2) = abs(c1−c2)</code>.</li>
+                <li><strong>Diagonale secondaire :</strong> (r1+c1) = (r2+c2) ⟹ r1−r2 = −(c1−c2) ⟹ <code>abs(r1−r2) = abs(c1−c2)</code>.</li>
+                </ol>
+                <p>Les deux cas donnent la <strong>même formule</strong> : c'est la formule unique cherchée. Réciproquement, si les écarts absolus sont égaux, on a soit r1−r2 = c1−c2 (principale), soit r1−r2 = −(c1−c2) (secondaire).</p>
+                <h4>🔍 Exemples de vérification</h4>
+                <ul>
+                <li>(1,2) et (4,5) : écarts 3 et 3 → ✅ même diagonale principale (r−c = −1 partout).</li>
+                <li>(2,5) et (5,2) : écarts 3 et 3 → ✅ même diagonale secondaire (r+c = 7 partout).</li>
+                <li>(1,2) et (3,5) : écarts 2 et 3 → ❌ pas sur la même diagonale.</li>
+                </ul>
+                <div class="tip">🧠 <strong>Lien avec la suite :</strong> c'est cette formule que <code>Safe(row, col)</code> utilisera en Q04 pour tester les diagonales en O(1) par reine déjà placée.</div>
+              `,
               statement: "Deux cases (r₁,c₁) et (r₂,c₂) partagent une diagonale principale si (r1−c1) = (r2−c2), une diagonale secondaire si (r1+c1) = (r2+c2). <strong>Déduire une formule unique</strong> permettant de vérifier si deux cases données sont sur la même diagonale (principale ou secondaire). NB : la valeur absolue est notée abs(x)." },
-            { id: "q04", label: "Q04", title: "Fonction Safe(row, col)", status: "todo", images: ["fb_photo_004.jpg"],
+            { id: "q04", label: "Q04", title: "Fonction Safe(row, col)", status: "done", images: ["fb_photo_004.jpg"],
+              correction: `
+                <h4>✅ Réponse à recopier</h4>
+                <p>Les reines des lignes <code>1 … row−1</code> sont dans <code>board[i]</code>. La case <code>(row, col)</code> est en conflit avec la reine de la ligne <code>i</code> si : même colonne (<code>board[i] = col</code>) ou même diagonale (formule Q03). Même ligne impossible puisque <code>i &lt; row</code>.</p>
+                <pre>Fonction Safe(row, col) : Booléen
+    Var i : entier
+    Pour i de 1 à row - 1 faire
+        Si board[i] = col Alors
+            Retourner Faux            // même colonne
+        FinSi
+        Si abs(row - i) = abs(col - board[i]) Alors
+            Retourner Faux            // même diagonale
+        FinSi
+    FinPour
+    Retourner Vrai
+FinFonction</pre>
+                <div class="tip">🧠 <strong>Coût :</strong> une boucle sur au plus <code>row − 1 ≤ N</code> reines → <strong>O(N)</strong> (utilisé en Q07).</div>
+              `,
               statement: "Les reines sont déjà placées sur les lignes 1 à row−1, représentées par board (board[i] = colonne de la reine sur la ligne i). <strong>Écrire la fonction Safe(row, col)</strong> qui détermine si l'on peut placer une reine en (row, col) sans conflit. NB : utiliser impérativement les variables/structures définies ci-dessus (N, board, row, col numérotés de 1 à N)." },
-            { id: "q05", label: "Q05", title: "Fonction SolveNQueens(row) + annulation du backtracking", status: "todo", images: ["fb_photo_004.jpg"],
+            { id: "q05", label: "Q05", title: "Fonction SolveNQueens(row) + annulation du backtracking", status: "done", images: ["fb_photo_004.jpg"],
+              correction: `
+                <h4>a) ✅ Fonction récursive SolveNQueens(row)</h4>
+                <pre>Fonction SolveNQueens(row) : Booléen
+    Var col : entier
+    Si row &gt; N Alors
+        Afficher "Solution trouvée : board =", board[1..N]
+        Retourner Vrai
+    FinSi
+    Pour col de 1 à N faire
+        Afficher "Essai : ligne ", row, ", colonne ", col
+        Si Safe(row, col) Alors
+            board[row] ← col
+            Afficher "Reine placée en (", row, ",", col, ")"
+            Si SolveNQueens(row + 1) Alors
+                Retourner Vrai
+            FinSi
+            board[row] ← 0     // ★ ANNULATION (voir b)
+            Afficher "Échec : retour arrière, ligne ", row, " libérée"
+        FinSi
+    FinPour
+    Retourner Faux
+FinFonction</pre>
+                <h4>b) ✅ Instruction d'annulation du backtracking</h4>
+                <blockquote><strong><code>board[row] ← 0</code></strong> — juste après l'appel récursif infructueux, avant d'essayer la colonne suivante : on retire la reine, ce qui annule le choix pour revenir en arrière.</blockquote>
+                <div class="tip">🧠 <strong>Variante comptage (Q09–Q10) :</strong> pour compter toutes les solutions au lieu de s'arrêter à la première, remplacer « Retourner Vrai » par « compteur ← compteur + 1 » et ne pas interrompre la boucle.</div>
+              `,
               statement: "a) Écrire une fonction <strong>récursive</strong> SolveNQueens(row) qui essaie de placer une reine sur la ligne row, explore toutes les colonnes, utilise le backtracking si nécessaire et affiche des messages de suivi de l'exploration. Variables : N, board, row, col (1 à N). b) Quelle instruction correspond au concept <strong>d'annulation du backtracking</strong> ?" },
-            { id: "q06", label: "Q06", title: "Complexité spatiale de l'algorithme", status: "todo", images: ["fb_photo_004.jpg", "fb_photo_005.jpg"],
+            { id: "q06", label: "Q06", title: "Complexité spatiale de l'algorithme", status: "done", images: ["fb_photo_004.jpg", "fb_photo_005.jpg"],
+              correction: `
+                <h4>✅ Tableau à remplir (complexité spatiale)</h4>
+                <table>
+                <tr><th>Élément stocké</th><th>Complexité</th><th>Justification</th></tr>
+                <tr><td>Tableau <code>board[1..N]</code></td><td><strong>O(N)</strong></td><td>Une colonne par ligne, N lignes</td></tr>
+                <tr><td>Pile d'appels récursifs</td><td><strong>O(N)</strong></td><td>Profondeur max = N (row = 1 … N+1)</td></tr>
+                <tr><td>Variables locales (row, col, i…)</td><td><strong>O(1)</strong> par appel</td><td>Quelques entiers par niveau (empilés : déjà comptés dans la pile)</td></tr>
+                <tr><td>Mémoire utilisée par <code>Safe</code></td><td><strong>O(1)</strong></td><td>Non récursive, une seule variable de boucle i, aucun tableau</td></tr>
+                <tr><td><strong>Mémoire totale</strong></td><td><strong>O(N)</strong></td><td>O(N) + O(N) + O(1) = O(N)</td></tr>
+                </table>
+                <div class="tip">🧠 L'algorithme est très économe en mémoire (linéaire) — c'est sa complexité <strong>temporelle</strong> qui coûte cher (Q07).</div>
+              `,
               statement: "Partie 3 — Étude de complexité. <strong>Déterminer la complexité spatiale</strong> (mémoire utilisée) en évaluant séparément : tableau board ; pile d'appels récursifs ; variables locales (row, col, i…) ; appels à Safe ; mémoire totale. (Remplir le tableau du sujet.)" },
-            { id: "q07", label: "Q07", title: "Complexité temporelle dans le pire des cas", status: "todo", images: ["fb_photo_005.jpg"],
+            { id: "q07", label: "Q07", title: "Complexité temporelle dans le pire des cas", status: "done", images: ["fb_photo_005.jpg"],
+              correction: `
+                <h4>✅ Tableau à remplir (complexité temporelle, pire des cas)</h4>
+                <table>
+                <tr><th>Élément analysé</th><th>Coût estimé</th><th>Justification</th></tr>
+                <tr><td>Configurations explorées</td><td><strong>O(N !)</strong></td><td>Bornées par le nombre de permutations (préfixes injectifs de colonnes)</td></tr>
+                <tr><td>Coût de <code>Safe(row, col)</code></td><td><strong>O(N)</strong></td><td>Balaye au plus row−1 ≤ N reines déjà placées</td></tr>
+                <tr><td>Coût de <code>SolveNQueens(row)</code></td><td><strong>O(N !)</strong></td><td>Explore l'arbre des configurations, une colonne après l'autre</td></tr>
+                <tr><td><strong>Complexité temporelle totale</strong></td><td><strong>O(N × N !)</strong></td><td>Configurations × coût de Safe</td></tr>
+                </table>
+                <div class="tip">⚠️ Complexité <strong>exponentielle</strong> : même avec l'élagage du backtracking, l'algorithme devient impraticable quand N grandit (c'est la motivation de Q08 et de la répartition de Q09).</div>
+              `,
               statement: "<strong>Déterminer la complexité temporelle dans le pire des cas</strong> : nombre maximal de configurations explorées ; coût de Safe(row, col) ; coût de SolveNQueens(row) ; complexité globale. (Remplir le tableau du sujet.)" },
-            { id: "q08", label: "Q08", title: "Optimisation : réduire la complexité temporelle", status: "todo", images: ["fb_photo_005.jpg"],
+            { id: "q08", label: "Q08", title: "Optimisation : réduire la complexité temporelle", status: "done", images: ["fb_photo_005.jpg"],
+              correction: `
+                <h4>✅ Solution proposée : tableaux booléens d'occupation</h4>
+                <p>Au lieu de rebalayer toutes les reines placées à chaque test, on maintient <strong>trois tableaux booléens</strong> mis à jour à chaque placement/retrait :</p>
+                <ul>
+                <li><code>colOcc[col]</code> : la colonne est-elle déjà occupée ?</li>
+                <li><code>diag1[row − col + N]</code> : la diagonale principale (contrainte r−c) est-elle occupée ?</li>
+                <li><code>diag2[row + col]</code> : la diagonale secondaire (contrainte r+c) est-elle occupée ?</li>
+                </ul>
+                <pre>Safe(row, col) : Retourner (Non colOcc[col]
+                 Et Non diag1[row - col + N]
+                 Et Non diag2[row + col])</pre>
+                <p>Placer une reine marque les 3 cases du tableau ; l'annulation du backtracking les démarque — toujours en <strong>O(1)</strong>.</p>
+                <div class="tip">📉 <strong>Gain :</strong> le test <code>Safe</code> passe de O(N) à <strong>O(1)</strong>, donc le total de O(N × N !) à <strong>O(N !)</strong> tests. La complexité reste exponentielle (l'arbre de recherche ne change pas), mais chaque nœud coûte N fois moins cher. Variante experte : un <strong>bitmask</strong> (un entier dont les bits = colonnes/diagonales occupées, test par opérations binaires).</div>
+              `,
               statement: "Dans la version actuelle, la complexité temporelle a un coût élevé. <strong>Proposer une solution pour réduire cette complexité.</strong>" },
-            { id: "q09", label: "Q09", title: "Algorithme réparti pour compter les solutions", status: "todo", images: ["fb_photo_006.jpg"],
+            { id: "q09", label: "Q09", title: "Algorithme réparti pour compter les solutions", status: "done", images: ["fb_photo_006.jpg"],
+              correction: `
+                <h4>✅ Réponse : l'algorithme MapReduce</h4>
+                <p>Le découpage décrit dans l'énoncé correspond au paradigme <strong>MapReduce</strong> (modèle maître-workers) :</p>
+                <ol>
+                <li><strong>Diviser (phase Map, préparation) :</strong> le coordinateur fixe un préfixe valide, ex. la reine de la ligne 1 en colonne <code>c</code> pour chaque <code>c</code> → N sous-espaces indépendants et disjoints (aucune solution comptée deux fois).</li>
+                <li><strong>Attribuer :</strong> chaque sous-problème est envoyé à un worker (tâche Map).</li>
+                <li><strong>Résoudre localement :</strong> chaque worker exécute <code>SolveNQueens</code> sur son sous-espace et retourne son compteur local.</li>
+                <li><strong>Combiner (phase Reduce) :</strong> le coordinateur additionne les compteurs locaux → nombre total de solutions.</li>
+                </ol>
+                <div class="tip">🧠 Le travail est <strong>embarrassingly parallel</strong> (parallélisable sans communication pendant le calcul) : les workers ne se parlent pas, seul le résultat final est agrégé. Le temps de calcul est environ divisé par le nombre de workers.</div>
+              `,
               statement: "Partie 4 — Résolution répartie du nombre de solutions des N-Reines : diviser l'espace de recherche en sous-espaces indépendants valides, attribuer chaque sous-problème à un worker, résoudre localement, combiner les résultats. <strong>Q09 — Quel algorithme réparti permet de résoudre ce problème ?</strong>" },
-            { id: "q10", label: "Q10", title: "Composants du système réparti (tableau Coordonnateur / Worker / Agrégation)", status: "todo", images: ["fb_photo_006.jpg"],
+            { id: "q10", label: "Q10", title: "Composants du système réparti (tableau Coordonnateur / Worker / Agrégation)", status: "done", images: ["fb_photo_006.jpg"],
+              correction: `
+                <h4>✅ Tableau complété</h4>
+                <table>
+                <tr><th>Composant</th><th>Nom dans l'algorithme (Q09)</th><th>Usage de Safe() ?</th><th>Usage de SolveNQueens() ?</th><th>Autres fonctions utilisées</th></tr>
+                <tr><td><strong>Coordonnateur</strong></td><td><strong>Master</strong> (JobTracker)</td><td>Non</td><td>Non</td><td>Diviser l'espace (préfixes ligne 1), distribuer les tâches aux workers, collecter les résultats partiels</td></tr>
+                <tr><td><strong>Worker / Unité de calcul</strong></td><td><strong>Mapper</strong> (tâche Map)</td><td><strong>Oui</strong></td><td><strong>Oui</strong> — retourne le nombre de solutions de son sous-espace</td><td>Exécuter la recherche locale (backtracking) sur le préfixe reçu</td></tr>
+                <tr><td><strong>Agrégation finale</strong></td><td><strong>Reducer</strong></td><td>Non</td><td>Non</td><td><strong>Additionner</strong> les compteurs locaux (somme) et afficher le total</td></tr>
+                </table>
+                <div class="tip">🧠 Seul le worker calcule : <code>Safe</code> et <code>SolveNQueens</code> vivent dans la tâche Map. Le Master ne fait que de l'ordonnancement, le Reducer que de l'addition — MapReduce sépare calcul et agrégation.</div>
+              `,
               statement: "Compléter le tableau des composants (coordonnateur, worker/unité de calcul, agrégation finale) : nom dans l'algorithme de Q09, usage de Safe() (oui/non), usage de SolveNQueens() (oui/non, sachant qu'elle retourne le nombre de solutions), autres fonctions utilisées." },
           ],
         },
@@ -111,15 +229,74 @@ window.TECH2025 = {
           id: "script-linux",
           title: "Exercice n°1 : Script Linux",
           questions: [
-            { id: "q01", label: "Q01", title: "Extraire les noms de services → uniqueservices.txt", status: "todo", images: ["fb_photo_006.jpg", "fb_photo_007.jpg"],
+            { id: "q01", label: "Q01", title: "Extraire les noms de services → uniqueservices.txt", status: "done", images: ["fb_photo_006.jpg", "fb_photo_007.jpg"],
+              correction: `
+                <h4>✅ Commande (tube, sans fichier intermédiaire)</h4>
+                <p>Format de <code>/etc/services</code> : <code>nom port/protocole [alias…] [# commentaire]</code> par ligne, lignes de commentaires commençant par <code>#</code>.</p>
+                <pre>awk '!/^[[:space:]]*#/ &amp;&amp; NF&gt;0 {print $1}' /etc/services &gt; ~/uniqueservices.txt</pre>
+                <ul>
+                <li><code>!/^[[:space:]]*#/</code> : exclut les lignes de commentaires ;</li>
+                <li><code>NF&gt;0</code> : exclut les lignes vides ;</li>
+                <li><code>print $1</code> : garde le <strong>1ᵉʳ champ</strong> = le nom du service.</li>
+                </ul>
+                <p>Équivalent en pipeline classique :</p>
+                <pre>grep -v '^#' /etc/services | grep -v '^[[:space:]]*$' | awk '{print $1}' &gt; ~/uniqueservices.txt</pre>
+                <div class="tip">🧠 L'unicité de chaque service sera garantie par le tri/suppression des doublons de Q02 (un même service existe souvent en tcp et en udp).</div>
+              `,
               statement: "À partir de /etc/services (sans fichiers intermédiaires, tubes + redirections), <strong>extraire tous les noms de services</strong> et enregistrer le résultat dans uniqueservices.txt (répertoire personnel), en supprimant lignes vides et commentaires. Chaque service doit apparaître une seule fois." },
-            { id: "q02", label: "Q02", title: "Trier les noms et supprimer les doublons", status: "todo", images: ["fb_photo_007.jpg"],
+            { id: "q02", label: "Q02", title: "Trier les noms et supprimer les doublons", status: "done", images: ["fb_photo_007.jpg"],
+              correction: `
+                <h4>✅ Commande</h4>
+                <pre>sort -u -o uniqueservices.txt uniqueservices.txt</pre>
+                <ul>
+                <li><code>sort</code> : trie par ordre alphabétique ;</li>
+                <li><code>-u</code> : supprime les doublons (chaque service une seule fois) ;</li>
+                <li><code>-o uniqueservices.txt</code> : écrit le résultat <strong>dans le même fichier</strong> — indispensable ici.</li>
+                </ul>
+                <div class="tip">⚠️ <strong>Piège classique :</strong> ne jamais écrire <code>sort -u uniqueservices.txt &gt; uniqueservices.txt</code> : le shell tronque le fichier <strong>avant</strong> que sort ne le lise → résultat vide. L'option <code>-o</code> de sort lit d'abord, écrit ensuite. (Alternative : passer par un fichier temporaire puis <code>mv</code>.)</div>
+              `,
               statement: "<strong>Trier</strong> les noms de services contenus dans uniqueservices.txt par ordre alphabétique <strong>en supprimant les doublons</strong>." },
-            { id: "q03", label: "Q03", title: "Supprimer les lignes vides", status: "todo", images: ["fb_photo_007.jpg"],
+            { id: "q03", label: "Q03", title: "Supprimer les lignes vides", status: "done", images: ["fb_photo_007.jpg"],
+              correction: `
+                <h4>✅ Commande</h4>
+                <pre>sed -i '/^[[:space:]]*$/d' uniqueservices.txt</pre>
+                <ul>
+                <li><code>sed -i</code> : édition <strong>en place</strong> du fichier ;</li>
+                <li><code>[[:space:]]*</code> : zéro ou plusieurs espaces/début de ligne à fin de ligne = ligne vide ;</li>
+                <li><code>d</code> : supprimer (delete) la ligne correspondante.</li>
+                </ul>
+                <p>Équivalent avec redirection (fichier temporaire obligatoire, même piège qu'en Q02) :</p>
+                <pre>grep -v '^[[:space:]]*$' uniqueservices.txt &gt; tmp.txt &amp;&amp; mv tmp.txt uniqueservices.txt</pre>
+              `,
               statement: "<strong>Supprimer les lignes vides</strong> du fichier uniqueservices.txt." },
-            { id: "q04", label: "Q04", title: "Compter les lignes (structure conditionnelle)", status: "todo", images: ["fb_photo_007.jpg"],
+            { id: "q04", label: "Q04", title: "Compter les lignes (structure conditionnelle)", status: "done", images: ["fb_photo_007.jpg"],
+              correction: `
+                <h4>✅ Script (comptage + structure conditionnelle)</h4>
+                <pre>nb=$(wc -l &lt; uniqueservices.txt)
+if [ "$nb" -gt 0 ]; then
+    echo "$nb service(s) trouvé(s)"
+else
+    echo "aucun service trouvé"
+fi</pre>
+                <ul>
+                <li><code>wc -l &lt; fichier</code> : nombre de lignes, redirection d'entrée (pas de nom de fichier dans le résultat) ;</li>
+                <li><code>$( … )</code> : substitution de commande → le nombre est stocké dans <code>nb</code> ;</li>
+                <li><code>[ "$nb" -gt 0 ]</code> : test conditionnel « supérieur à 0 » ; branche <code>else</code> si le fichier est vide.</li>
+                </ul>
+                <div class="tip">🧠 Sur l'extrait du sujet, la commande <code>wc uniqueservices.txt</code> affiche « 340 » : la condition est vraie, on affichera donc « 340 service(s) trouvé(s) ».</div>
+              `,
               statement: "<strong>Compter les lignes</strong> de uniqueservices.txt en utilisant une structure conditionnelle qui affiche le nombre de services trouvés ou « aucun service trouvé »." },
-            { id: "q05", label: "Q05", title: "Rendre extract_services.sh exécutable et l'exécuter", status: "todo", images: ["fb_photo_007.jpg"],
+            { id: "q05", label: "Q05", title: "Rendre extract_services.sh exécutable et l'exécuter", status: "done", images: ["fb_photo_007.jpg"],
+              correction: `
+                <h4>✅ Commandes</h4>
+                <pre>chmod +x extract_services.sh
+./extract_services.sh</pre>
+                <ul>
+                <li><code>chmod +x</code> : ajoute le droit d'<strong>exécution</strong> (permission x) au script — sans lui, Linux refuse de l'exécuter directement ;</li>
+                <li><code>./extract_services.sh</code> : exécute le script dans le répertoire courant (le <code>./</code> est nécessaire : le répertoire courant n'est pas dans le PATH par défaut).</li>
+                </ul>
+                <div class="tip">🧠 Alternative possible : <code>bash extract_services.sh</code> (interpréteur explicite, dispense du droit x) — mais la réponse attendue est <strong>chmod +x puis ./</strong>. Pensez aussi à la 1ʳᵉ ligne <code>#!/bin/bash</code> dans le script lui-même.</div>
+              `,
               statement: "Le script extract_services.sh contient les commandes des questions 1, 2, 3 et 4. <strong>Donner les commandes pour rendre le script exécutable, puis pour l'exécuter.</strong>" },
           ],
         },
@@ -127,9 +304,43 @@ window.TECH2025 = {
           id: "synchronisation",
           title: "Exercice 2 : Synchronisation (robots)",
           questions: [
-            { id: "q06", label: "Q06", title: "Compléter le pseudo-code des robots (segments AB, BC, BD)", status: "todo", images: ["fb_photo_007.jpg", "fb_photo_008.jpg"],
+            { id: "q06", label: "Q06", title: "Compléter le pseudo-code des robots (segments AB, BC, BD)", status: "done", images: ["fb_photo_007.jpg", "fb_photo_008.jpg"],
+              correction: `
+                <h4>✅ Principe</h4>
+                <p>Un <strong>sémaphore par segment</strong>, initialisé à <strong>1</strong> (exclusion mutuelle) : <code>P(seg)</code> avant de traverser, <code>V(seg)</code> après. Le point crucial : le segment <strong>AB</strong> est partagé en sens opposés (A→B pour RobotAC, B→A pour RobotDA) → sans verrou, collision frontale possible.</p>
+                <h4>/*0*/ Déclaration et initialisation</h4>
+                <pre>semaphore segAB = 1 ;   // segment AB (partagé)
+semaphore segBC = 1 ;   // segment BC
+semaphore segBD = 1 ;   // segment BD</pre>
+                <h4>Processus RobotAC (A → B → C)</h4>
+                <pre>{
+    P(segAB) ;            // /*1*/
+    TraverserSegAB() ;
+    V(segAB) ;            // /*2* partie 1 : libérer AVANT de prendre le suivant
+    P(segBC) ;            // /*2* partie 2
+    TraverserSegBC() ;
+    V(segBC) ;            // /*3*/
+}</pre>
+                <h4>Processus RobotDA (D → B → A)</h4>
+                <pre>{
+    P(segBD) ;            // /*4*/
+    TraverserSegBD() ;
+    V(segBD) ;            // /*5* partie 1
+    P(segAB) ;            // /*5* partie 2
+    TraverserSegAB() ;
+    V(segAB) ;            // /*6*/
+}</pre>
+                <div class="tip">🧠 <strong>Ordre des verrous :</strong> on <strong>libère le segment courant avant</strong> d'acquérir le suivant (jamais deux segments détenus à la fois) — c'est ce qui évite l'inter-blocage en Q07. Les robots restent parallèles : un RobotAC peut être sur BC pendant qu'un RobotDA traverse BD.</div>
+              `,
               statement: "Deux processus RobotAC (A→B→C) et RobotDA (D→B→A) partagent les segments AB, BC et BD : chaque segment ne doit être utilisé que par <strong>un seul robot à la fois</strong>. <strong>Compléter le pseudo-code</strong> (blocs /*0*/ à /*6*/) pour respecter cette règle." },
-            { id: "q07", label: "Q07", title: "Famine ? Inter-blocage ? Justifier", status: "todo", images: ["fb_photo_008.jpg"],
+            { id: "q07", label: "Q07", title: "Famine ? Inter-blocage ? Justifier", status: "done", images: ["fb_photo_008.jpg"],
+              correction: `
+                <h4>✅ Inter-blocage (deadlock) : NON</h4>
+                <p>Conditions du deadlock : exclusion mutuelle, <strong>hold-and-wait</strong> (détenir une ressource en attendant une autre), pas de préemption, attente circulaire. Ici la 2ᵉ condition est <strong>absente</strong> : chaque robot ne détient <strong>jamais qu'un seul segment</strong> et le libère (<code>V</code>) <strong>avant</strong> le <code>P</code> suivant. Aucun robot n'attend un segment détenu par un robot qui attendrait un segment qu'il détient → pas d'attente circulaire possible. De plus, les traversées sont finies : le détenteur libère toujours son segment.</p>
+                <h4>✅ Famine (starvation) : risques écartés dans le modèle de l'exercice</h4>
+                <p>Chaque robot effectue <strong>une seule traversée finie</strong> par segment : le détenteur finit toujours et exécute son <code>V</code>, donc aucun robot n'attend indéfiniment dans le scénario à un robot par type.</p>
+                <div class="tip">⚠️ <strong>Nuance qui rapporte des points :</strong> avec un flot <em>continu</em> de robots et un sémaphore <strong>non équitable</strong> (réveil arbitraire), un robot en attente sur AB pourrait être contourné indéfiniment par les arrivées suivantes (famine possible en théorie). La garantie formelle d'absence de famine exige un sémaphore <strong>équitable / file FIFO</strong> sur les <code>P</code> en attente.</div>
+              `,
               statement: "La solution proposée en Q06 présente-t-elle un problème de <strong>famine</strong> ? D'<strong>inter-blocage</strong> ? Justifier." },
           ],
         },
