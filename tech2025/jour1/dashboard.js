@@ -100,7 +100,7 @@
 
   /* ----- Vue Accueil ----- */
   function renderHome() {
-    breadcrumb.innerHTML = "<b>Accueil</b> · Correction du concours 2025";
+    breadcrumb.innerHTML = "<b>Accueil</b> · " + esc(DATA.exam.title);
     var cards = DATA.parts.map(function (part) {
       var st = partStats(part);
       var pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
@@ -126,13 +126,13 @@
     }).join("");
 
     content.innerHTML =
-      '<div class="hero"><h1>🎓 Concours des Technologues 2025</h1>' +
+      '<div class="hero"><h1>🎓 ' + esc(DATA.exam.heroTitle || DATA.exam.title) + '</h1>' +
       "<p>" + esc(DATA.exam.subtitle) + ". Voici la correction <strong>exercice par exercice, question par question</strong> — utilisez le menu de gauche pour naviguer, ou cliquez sur « Continuer » pour reprendre là où nous nous sommes arrêtés.</p>" +
       '<a class="cta" href="' + FIRST_TODO.href + '">▶ Continuer la correction (' + esc(FIRST_TODO.q.label) + " — " + esc(FIRST_TODO.q.title) + ")</a>" +
       (DONE > 0 ? '<a class="cta cta-secondary" href="' + FLAT.find(function (f) { return f.q.status === "done"; }).href + '">✅ Voir les questions déjà corrigées</a>' : "") +
       '<div class="badges"><span>📚 ' + FLAT.length + " questions au total</span><span>✅ " + DONE + " corrigées</span><span>🚧 " + (FLAT.length - DONE) + " à corriger</span></div></div>" +
       (DONE > 0 ? '<h2 class="section-h">✅ Déjà corrigées</h2><div class="done-cards">' + doneCards + "</div>" : "") +
-      '<h2 class="section-h">Les 5 parties de l\'épreuve</h2><div class="part-cards">' + cards + "</div>";
+      '<h2 class="section-h">Les parties de l\'épreuve</h2><div class="part-cards">' + cards + "</div>";
     buildMenu(null);
   }
 
@@ -150,7 +150,7 @@
 
     var correctionHtml = q.status === "done" && q.correction
       ? '<div class="correction">' + q.correction + "</div>"
-      : '<div class="pending"><div class="big">🚧</div><p><strong>Pas encore corrigée.</strong><br>La correction de cette question sera ajoutée lors de notre prochaine session d\'étude (comme pour Q01–Q02, déjà disponibles dans le menu). En attendant, relisez l\'énoncé ci-dessus et la page du sujet ci-dessous, puis demandez-moi : <strong>« ' + esc(part.num) + " · " + esc(q.label) + ' »</strong>.</p></div>';
+      : '<div class="pending"><div class="big">🚧</div><p><strong>Pas encore corrigée.</strong><br>La correction de cette question s\'ajoutera progressivement dans le menu de gauche. En attendant, relisez l\'énoncé ci-dessus, puis demandez-moi : <strong>« ' + esc(part.num) + " · " + esc(q.label) + ' »</strong>.</p></div>';
 
     var thumbs = (q.images || []).map(function (img) {
       var page = img.replace("fb_photo_", "").replace(".jpg", "").replace(/^0+/, "") || "1";
