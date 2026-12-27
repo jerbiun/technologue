@@ -911,27 +911,180 @@ ON CONFLICT DO NOTHING;</pre>
           id: "reseaux-p1",
           title: "Partie 1 : Commutation, VLANs et routage",
           questions: [
-            { id: "q01", label: "Q01", title: "Commutateurs non-bloquants A et B : throughput et capacité", status: "todo", images: ["fb_photo_018.jpg"],
+            { id: "q01", label: "Q01", title: "Commutateurs non-bloquants A et B : throughput et capacité", status: "done", images: ["fb_photo_018.jpg"],
+              correction: `
+                <h4>✅ Méthode (commutateur non-bloquant)</h4>
+                <p>Non-bloquant = tous les ports transmettent <strong>simultanément à pleine vitesse sans perte</strong>. Deux grandeurs :</p>
+                <ul>
+                <li><strong>Capacité de commutation</strong> = somme des débits des ports × <strong>2</strong> (full-duplex : émission + réception simultanées).</li>
+                <li><strong>Throughput (Mpps)</strong> pour des trames de 64 octets : sur le fil, chaque trame occupe 64 + 20 octets d'overhead (8 de préambule/SFD + 12 d'IFG) = <code>84 octets = 672 bits</code>. Débit d'un port 1 Gb/s : 10⁹ ÷ 672 ≈ <strong>1,488 Mpps</strong> ; port 10 Gb/s ≈ <strong>14,881 Mpps</strong>.</li>
+                </ul>
+                <h4>✅ Résultats</h4>
+                <table>
+                <tr><th>Commutateur</th><th>Somme des ports (1 sens)</th><th>Capacité de commutation (×2)</th><th>Throughput mini. 64 o</th></tr>
+                <tr><td><strong>A</strong> — 24×1G cuivre + 2×10G fibre</td><td>24 + 20 = <strong>44 Gb/s</strong></td><td><strong>88 Gb/s</strong></td><td>24×1,488 + 2×14,881 = <strong>65,48 Mpps</strong></td></tr>
+                <tr><td><strong>B</strong> — 16×10G + 16×1G</td><td>160 + 16 = <strong>176 Gb/s</strong></td><td><strong>352 Gb/s</strong></td><td>16×14,881 + 16×1,488 = <strong>261,90 Mpps</strong></td></tr>
+                </table>
+                <div class="tip">🧠 Le fabric interne doit soutenir au minimum la capacité duplex ci-dessus pour être « non-bloquant » : tout flux entrant peut sortir immédiatement, même avec toutes les trames à 64 octets (cas le plus exigeant en paquets/seconde).</div>
+              `,
               statement: "Un commutateur non-bloquant permet à tous ses ports de fonctionner simultanément à pleine capacité sans perte. Pour les commutateurs <strong>A</strong> (24 ports cuivre 1 Gb/s + 2 ports fibre) et <strong>B</strong> (16 ports 10 Gb/s + 16 ports 1 Gb/s), calculer le <strong>débit utile total (throughput) minimal</strong> et les <strong>capacités de commutation</strong>, pour des paquets de 64 octets." },
-            { id: "q02", label: "Q02", title: "Découpage de 172.16.0.0/23 en 8 sous-réseaux (VLANs 10 à 80)", status: "todo", images: ["fb_photo_018.jpg", "fb_photo_019.jpg"],
+            { id: "q02", label: "Q02", title: "Découpage de 172.16.0.0/23 en 8 sous-réseaux (VLANs 10 à 80)", status: "done", images: ["fb_photo_018.jpg", "fb_photo_019.jpg"],
+              correction: `
+                <h4>✅ Calcul</h4>
+                <p><code>172.16.0.0/23</code> = 512 adresses (2⁹). Pour 8 sous-réseaux identiques : 8 = 2³ → on emprunte <strong>3 bits</strong> aux hôtes → masque <strong>/26</strong> (255.255.255.192), soit <strong>64 adresses</strong> par sous-réseau (62 hôtes utilisables). Blocs espacés de 64.</p>
+                <table>
+                <tr><th>N°</th><th>VLAN</th><th>Nom</th><th>Sous-réseau</th><th>Masque</th><th>Hôtes (1ʳᵉ → dernière unicast)</th><th>Diffusion</th></tr>
+                <tr><td>1</td><td>10</td><td>DIRECTION</td><td>172.16.0.0</td><td>/26</td><td>.1 → .62</td><td>172.16.0.63</td></tr>
+                <tr><td>2</td><td>20</td><td>SERVEURS</td><td>172.16.0.64</td><td>/26</td><td>.65 → .126</td><td>172.16.0.127</td></tr>
+                <tr><td>3</td><td>30</td><td>COMPT-FINANCE</td><td>172.16.0.128</td><td>/26</td><td>.129 → .190</td><td>172.16.0.191</td></tr>
+                <tr><td>4</td><td>40</td><td>IT-SUPPORT</td><td>172.16.0.192</td><td>/26</td><td>.193 → .254</td><td>172.16.0.255</td></tr>
+                <tr><td>5</td><td>50</td><td>ADMIN-EQ</td><td>172.16.1.0</td><td>/26</td><td>.1 → .62</td><td>172.16.1.63</td></tr>
+                <tr><td>6</td><td>60</td><td>SRV-CLI</td><td>172.16.1.64</td><td>/26</td><td>.65 → .126</td><td>172.16.1.127</td></tr>
+                <tr><td>7</td><td>70</td><td>SRV-PROD</td><td>172.16.1.128</td><td>/26</td><td>.129 → .190</td><td>172.16.1.191</td></tr>
+                <tr><td>8</td><td>80</td><td>SRV-Q</td><td>172.16.1.192</td><td>/26</td><td>.193 → .254</td><td>172.16.1.255</td></tr>
+                </table>
+                <div class="tip">🧠 Astuce examen : chaque bloc /26 démarre sur un multiple de 64 (.0, .64, .128, .192) et se termine à +63. La passerelle de chaque VLAN = <strong>dernière adresse unicast</strong> (Q03).</div>
+              `,
               statement: "Segmenter <strong>172.16.0.0/23</strong> en <strong>huit (08) sous-réseaux de tailles identiques</strong> (VLAN 10 DIRECTION, 20 SERVEURS, 30 COMPT-FINANCE, 40 IT-SUPPORT, 50 ADMIN-EQ, 60 SRV-CLI, 70 SRV-PROD, 80 SRV-Q). Pour chaque sous-réseau : adresse du sous-réseau, masque, adresse de diffusion, 1ʳᵉ et dernière adresses unicast." },
-            { id: "q03", label: "Q03", title: "Tables de routage pare-feu et commutateur d'agrégation", status: "todo", images: ["fb_photo_019.jpg"],
+            { id: "q03", label: "Q03", title: "Tables de routage pare-feu et commutateur d'agrégation", status: "done", images: ["fb_photo_019.jpg"],
+              correction: `
+                <h4>✅ Adresses de passerelle (dernière unicast de Q02)</h4>
+                <ul>
+                <li><strong>Pare-feu :</strong> VLANIF10 = 172.16.0.62 · VLANIF20 = .0.126 · VLANIF30 = .0.190 · VLANIF40 = .0.254 · VLANIF50 = 172.16.1.62</li>
+                <li><strong>Commutateur d'agrégation L3 :</strong> VLANIF60 = 172.16.1.126 · VLANIF70 = .1.190 · VLANIF80 = .1.254</li>
+                <li><strong>VLAN 200 d'interconnexion :</strong> 200.0.0.0/30 → agrégation = <strong>200.0.0.1</strong> (1ʳᵉ IP), pare-feu = <strong>200.0.0.2</strong>.</li>
+                </ul>
+                <h4>✅ Table de routage du pare-feu [destination]:[nœud suivant]:[interface]</h4>
+                <pre>172.16.0.0/26    : direct        : VLANIF10
+172.16.0.64/26   : direct        : VLANIF20
+172.16.0.128/26  : direct        : VLANIF30
+172.16.0.192/26  : direct        : VLANIF40
+172.16.1.0/26    : direct        : VLANIF50
+200.0.0.0/30     : direct        : VLANIF200 (vers agrégation)
+172.16.1.64/26   : 200.0.0.1     : VLANIF200
+172.16.1.128/26  : 200.0.0.1     : VLANIF200
+172.16.1.192/26  : 200.0.0.1     : VLANIF200
+0.0.0.0/0        : 41.220.31.21  : interface WAN (routeur opérateur)</pre>
+                <h4>✅ Table de routage du commutateur d'agrégation</h4>
+                <pre>172.16.1.64/26   : direct        : VLANIF60
+172.16.1.128/26  : direct        : VLANIF70
+172.16.1.192/26  : direct        : VLANIF80
+200.0.0.0/30     : direct        : lien vers pare-feu (XGE0/1)
+172.16.0.0/26    : 200.0.0.2     : lien vers pare-feu
+172.16.0.64/26   : 200.0.0.2     : lien vers pare-feu
+172.16.0.128/26  : 200.0.0.2     : lien vers pare-feu
+172.16.0.192/26  : 200.0.0.2     : lien vers pare-feu
+172.16.1.0/26    : 200.0.0.2     : lien vers pare-feu
+0.0.0.0/0        : 200.0.0.2     : lien vers pare-feu (Internet via FW)</pre>
+                <div class="tip">🧠 Logique : les VLAN 60–80 sont <strong>routés chez l'agrégation</strong> puis le trafic est « poussé » vers le pare-feu par le VLAN 200 pour le contrôle de sécurité et l'accès Internet ; les VLAN 10–50 ont leur passerelle directement sur le pare-feu. La route par défaut de l'agrégation (0.0.0.0/0 → pare-feu) couvre à elle seule les destinations non connectées locales.</div>
+              `,
               statement: "Dernière adresse unicast = passerelle. VLANs 10–50 sur le <strong>pare-feu</strong> (VLANIF10…50), VLANs 60–80 sur le <strong>commutateur d'agrégation L3</strong> (VLANIF60…80), interconnexion VLAN 200 (200.0.0.0/30, 1ʳᵉ IP sur l'agrégation), Internet via 41.220.31.21. <strong>Donner les tables de routage des deux équipements</strong> au format [destination]:[nœud suivant]:[interface de sortie]." },
-            { id: "q04", label: "Q04", title: "ONG (VLAN 300, VFW) : nouvelles routes vers le Cloud", status: "todo", images: ["fb_photo_020.jpg"],
+            { id: "q04", label: "Q04", title: "ONG (VLAN 300, VFW) : nouvelles routes vers le Cloud", status: "done", images: ["fb_photo_020.jpg"],
+              correction: `
+                <h4>✅ Nouvelles routes du pare-feu virtuel (VFW) de l'ONG</h4>
+                <p>Le VFW a sa <strong>propre table de routage, isolée</strong> de celle du pare-feu physique (aucune route vers les VLANs de l'entreprise). Passerelle ONG : <code>VLANIF300 = 192.168.10.1/24</code> ; sortie via <code>VLAN350</code> vers le routeur ONG <code>10.10.0.1/24</code>.</p>
+                <pre>192.168.10.0/24 : direct     : VLANIF300   (réseau ONG connecté)
+10.10.0.0/24    : direct     : VLANIF350   (lien vers le routeur ONG)
+0.0.0.0/0       : 10.10.0.1  : VLANIF350   (défaut → routeur ONG → Internet)</pre>
+                <div class="tip">🧠 Tout ce qui n'est pas le réseau ONG part par <strong>défaut vers le routeur de l'ONG</strong> : c'est lui qui donne accès à ses services Cloud, via sa propre connexion Internet — sans jamais toucher aux routes des VLANs d'entreprise.</div>
+              `,
               statement: "L'ONG loue le dernier étage, utilise le pare-feu de l'entreprise via un <strong>pare-feu virtuel (VFW)</strong> : VLAN300, passerelle VLANIF300 = 192.168.10.1/24, trafic sortant via VLAN350 vers le routeur 10.10.0.1/24. <strong>Quelles sont les nouvelles routes du pare-feu virtuel pour garantir l'accès aux services Cloud ?</strong> Format : ([destination]:[nœud suivant]:[interface de sortie])." },
-            { id: "q05", label: "Q05", title: "VLANs autorisés sur le lien agrégation–pare-feu (10 Gb/s)", status: "todo", images: ["fb_photo_020.jpg"],
+            { id: "q05", label: "Q05", title: "VLANs autorisés sur le lien agrégation–pare-feu (10 Gb/s)", status: "done", images: ["fb_photo_020.jpg"],
+              correction: `
+                <h4>✅ VLANs à autoriser (trunk XGEthernet0/8 ↔ XGEthernet0/1)</h4>
+                <p><strong>10, 20, 30, 40, 50, 200</strong> — et, avec l'arrivée de l'ONG (Q04) : <strong>+ 300, 350</strong>.</p>
+                <ul>
+                <li><strong>VLANs 10–50 :</strong> leurs passerelles sont sur le pare-feu (VLANIF10–50) : le trafic étiqueté depuis les étages transite par l'agrégation (simple commutateur pour ces VLANs) jusqu'au pare-feu.</li>
+                <li><strong>VLAN 200 :</strong> interconnexion routée agrégation ↔ pare-feu qui achemine vers le pare-feu le trafic des VLANs 60–80 (routé chez l'agrégation) et le retour.</li>
+                <li><strong>VLANs 300 et 350 (ONG)</strong> : 300 amène le trafic ONG jusqu'au VFW ; 350 ramène le trafic routé vers le routeur ONG.</li>
+                </ul>
+                <div class="tip">⚠️ <strong>Ni 60/70/80 en tagués sur ce lien :</strong> ces VLANs sont terminés (routés) sur l'agrégation — leurs paquets repartent vers le pare-feu <em>encapsulés dans le VLAN 200</em>, pas avec leur tag d'origine. Principe de moindre privilège : on n'autorise sur un trunk que les VLANs qui y transitent réellement.</div>
+              `,
               statement: "Liaison fibre 10 Gb/s entre pare-feu (XGEthernet0/8) et commutateur d'agrégation (XGEthernet0/1) : <strong>quels VLANs doivent être autorisés sur cette liaison ?</strong>" },
-            { id: "q06", label: "Q06", title: "XGEthernet0/1 : port access, trunk ou hybrid ?", status: "todo", images: ["fb_photo_020.jpg"],
+            { id: "q06", label: "Q06", title: "XGEthernet0/1 : port access, trunk ou hybrid ?", status: "done", images: ["fb_photo_020.jpg"],
+              correction: `
+                <h4>✅ Réponse : port trunk</h4>
+                <ul>
+                <li><strong>Trunk</strong> : lien <strong>inter-commutateurs/pare-feu</strong> transportant <strong>plusieurs VLANs étiquetés</strong> (802.1Q) sur une même fibre — exactement le rôle de XGEthernet0/1 vers le pare-feu (Q05).</li>
+                <li><strong>Access</strong> : pour un équipement final (PC, imprimante) — <strong>un seul VLAN, trames non étiquetées</strong>. Sans rapport avec un lien d'agrégation.</li>
+                <li><strong>Hybrid</strong> (Huawei) : mélange — plusieurs VLANs étiquetés <em>plus un VLAN non étiqueté</em> (PVID) ; utile en cas d'équipement final derrière un petit switch, pas pour une interconnexion purement étiquetée comme ici.</li>
+                </ul>
+                <pre>interface XGigabitEthernet0/1
+  port link-type trunk
+  port trunk allow-pass vlan 10 20 30 40 50 200 300 350</pre>
+                <div class="tip">🧠 Règle simple : <strong>vers un hôte → access ; entre équipements réseau → trunk</strong> (hybrid = cas mixte, à éviter sur les liens cœur sauf besoin précis).</div>
+              `,
               statement: "L'interface XGEthernet0/1 du commutateur doit-elle être configurée en port <strong>access, trunk ou hybrid</strong> ? Pourquoi ?" },
-            { id: "q07", label: "Q07", title: "Encapsulation 802.1Q et VLAN natif : rôles", status: "todo", images: ["fb_photo_021.jpg"],
+            { id: "q07", label: "Q07", title: "Encapsulation 802.1Q et VLAN natif : rôles", status: "done", images: ["fb_photo_021.jpg"],
+              correction: `
+                <h4>✅ Rôle de l'encapsulation 802.1Q</h4>
+                <p>Sur un lien trunk, plusieurs VLANs partagent la même fibre physique : il faut indiquer <strong>à quel VLAN appartient chaque trame</strong>. 802.1Q insère un <strong>tag de 4 octets</strong> (TPID + VID sur 12 bits : VLAN 1–4094) entre les adresses MAC et le type EtherType. Chaque commutateur lit le VID pour commuter la trame <strong>uniquement vers les ports du même VLAN</strong> — les domaines de diffusion restent isolés sur un support partagé.</p>
+                <h4>✅ Rôle du VLAN natif (PVID du trunk)</h4>
+                <ul>
+                <li>Par défaut, les trames <strong>non étiquetées</strong> reçues sur le trunk sont rattachées au <strong>VLAN natif</strong> (PVID) ; en sortie, les trames de ce VLAN repartent <strong>sans tag</strong>.</li>
+                <li>Les deux extrémités du trunk doivent utiliser le <strong>même VLAN natif</strong>, sinon une trame non étiquetée « fuit » dans le mauvais VLAN de l'autre côté.</li>
+                <li>Bonnes pratiques : VLAN natif dédié et <strong>jamais</strong> un VLAN utilisateur (ni VLAN 1 par défaut) — sinon trafic banalisé et risque de VLAN hopping.</li>
+                </ul>
+                <div class="tip">🧠 802.1Q = <strong>l'étiquette sur la trame</strong> ; VLAN natif = <strong>l'étiquette par défaut des trames sans étiquette</strong>. Sur notre lien agrégation–pare-feu, tout le trafic est étiqueté : le natif n'y transporte idéalement rien.</div>
+              `,
               statement: "L'encapsulation <strong>802.1Q</strong> devra être supportée par les deux équipements. <strong>Quel est son rôle ? Quel est le rôle du VLAN natif ?</strong>" },
-            { id: "q08", label: "Q08", title: "VLANs autorisés sur chaque liaison du chemin ONG → Cloud", status: "todo", images: ["fb_photo_021.jpg"],
+            { id: "q08", label: "Q08", title: "VLANs autorisés sur chaque liaison du chemin ONG → Cloud", status: "done", images: ["fb_photo_021.jpg"],
+              correction: `
+                <h4>✅ Tableau complété (chemin des paquets ONG)</h4>
+                <table>
+                <tr><th>Liaison</th><th>VLAN(s) autorisé(s)</th><th>Pourquoi</th></tr>
+                <tr><td>Routeur (ONG) GE0/0 — Commutateur d'accès (ONG) GE0/24</td><td><strong>350</strong></td><td>Le routeur ONG est la passerelle 10.10.0.1/24 du VLAN 350 : tout le trafic VFW→routeur y est étiqueté 350 (sous-interface du routeur).</td></tr>
+                <tr><td>Commutateur d'accès (ONG) GE0/5 — Commutateur d'agrégation GE0/24</td><td><strong>300 et 350</strong></td><td><strong>300</strong> : trafic montant des utilisateurs ONG vers le VFW (passerelle 192.168.10.1) ; <strong>350</strong> : trafic routé par le VFW redescendant vers le routeur ONG.</td></tr>
+                <tr><td>Commutateur d'agrégation XGE0/1 — Pare-feu XGE0/8</td><td><strong>300 et 350</strong> (pour le flux ONG)</td><td>300 arrive au VFW ; 350 repart du VFW vers le routeur. Sur ce trunk, on autorise aussi les VLANs d'entreprise 10–50 et le 200 (Q05).</td></tr>
+                </table>
+                <p>Chemin complet d'un paquet ONG vers le Cloud : <code>PC (VLAN 300) → accès → agrégation → pare-feu/VFW → agrégation → accès → routeur ONG (VLAN 350) → Internet</code>.</p>
+                <div class="tip">🧠 Le même câble transporte l'aller (300) et le retour (350) en sens opposés : le trunk les distingue par leur tag 802.1Q (Q07), sans collision de diffusion.</div>
+              `,
               statement: "Chemin des paquets de l'ONG vers les services Cloud : <strong>énumérer les VLANs autorisés</strong> sur chaque liaison (Routeur ONG – Commutateur d'accès ONG ; Commutateur d'accès – Commutateur d'agrégation ; Commutateur d'agrégation – pare-feu)." },
-            { id: "q09", label: "Q09", title: "Table de commutation vide : apprentissage MAC (flooding)", status: "todo", images: ["fb_photo_021.jpg"],
+            { id: "q09", label: "Q09", title: "Table de commutation vide : apprentissage MAC (flooding)", status: "done", images: ["fb_photo_021.jpg"],
+              correction: `
+                <h4>✅ Traitement de la trame (table vide)</h4>
+                <ol>
+                <li><strong>Apprentissage sur la source :</strong> le commutateur associe l'adresse MAC source <code>0019.8CD5.8D39</code> au port d'arrivée <code>GEthernet0/10</code> (dans le VLAN du port) → nouvelle ligne dans la table MAC.</li>
+                <li><strong>Destination inconnue :</strong> <code>0016.0105.EF99</code> n'est pas dans la table (unicast inconnu) → le commutateur <strong>inonde (flooding)</strong> : il émet la trame sur <strong>tous les ports du même VLAN sauf GE0/10</strong>, comme un broadcast confiné au VLAN.</li>
+                <li>Le destinataire répondra avec sa MAC en source : le commutateur apprendra alors aussi son port, et les trames suivantes seront commitées <strong>directement</strong> vers le bon port (plus de flooding).</li>
+                </ol>
+                <h4>✅ Contenu de la table après mise à jour</h4>
+                <table>
+                <tr><th>Adresse MAC</th><th>VLAN</th><th>Port sortant</th></tr>
+                <tr><td><strong>0019.8CD5.8D39</strong></td><td>(VLAN du port GE0/10)</td><td><strong>GEthernet0/10</strong></td></tr>
+                </table>
+                <div class="tip">🧠 Règles à retenir : on apprend <strong>toujours la source</strong>, jamais la destination d'une trame reçue ; destination inconnue = flooding dans le VLAN ; les entrées expirent (aging, ex. 300 s par défaut) si la station redevient silencieuse.</div>
+              `,
               statement: "Table de commutation du commutateur d'accès ONG <strong>vide au démarrage</strong>. Le port GEthernet0/10 reçoit une trame MAC source 0019.8CD5.8D39, destination 0016.0105.EF99. <strong>Comment le commutateur traite-t-il la trame, et quel est le contenu de sa table d'adresses MAC après mise à jour ?</strong>" },
-            { id: "q10", label: "Q10", title: "NAT pour le trafic de l'ONG : quel équipement ?", status: "todo", images: ["fb_photo_021.jpg"],
+            { id: "q10", label: "Q10", title: "NAT pour le trafic de l'ONG : quel équipement ?", status: "done", images: ["fb_photo_021.jpg"],
+              correction: `
+                <h4>✅ Réponse : le routeur ONG (sa frontière Internet)</h4>
+                <p>Le trafic ONG (192.168.10.0/24, adresses privées) sort vers Internet <strong>par la connexion propre de l'ONG</strong>, dont le point de sortie est le <strong>routeur ONG</strong> (10.10.0.1 côté LAN, interface WAN publique de l'autre). C'est donc lui qui assure la <strong>NAT/PAT source</strong> :</p>
+                <pre>192.168.10.x:port (privé)
+   → routeur ONG → IP publique du routeur :port (PAT, état conservé)
+   → réponse ramenée à 192.168.10.x:port grâce à la table de traduction</pre>
+                <ul>
+                <li>Le <strong>VFW</strong> (pare-feu virtuel partagé) ne fait que <strong>filtrer et router</strong> le trafic ONG vers le VLAN 350 — pas de NAT à sa sortie, sinon le routeur ONG ne verrait jamais les adresses de ses utilisateurs.</li>
+                <li>À titre de comparaison : le trafic <em>de l'entreprise</em>, lui, est NATé par le <strong>pare-feu physique</strong> sur son interface WAN (41.220.31.21, Q03).</li>
+                </ul>
+                <div class="tip">🧠 Principe général : la NAT se fait <strong>au dernier équipement avant le réseau public</strong> — pour l'ONG, c'est son routeur ; pour l'entreprise, son pare-feu.</div>
+              `,
               statement: "Pour le trafic de l'ONG, <strong>quel équipement assure la translation d'adresse NAT ?</strong>" },
-            { id: "q11", label: "Q11", title: "Service DHCP pour le réseau de l'ONG : où l'activer ?", status: "todo", images: ["fb_photo_021.jpg"],
+            { id: "q11", label: "Q11", title: "Service DHCP pour le réseau de l'ONG : quel équipement ?", status: "done", images: ["fb_photo_021.jpg"],
+              correction: `
+                <h4>✅ Réponse : sur le VFW, interface VLANIF300</h4>
+                <p>Les utilisateurs ONG (60 postes) sont dans le <strong>VLAN 300</strong>, dont la passerelle est <code>VLANIF300 = 192.168.10.1</code> sur le pare-feu virtuel. DHCP est un protocole de <strong>diffusion (broadcast) confiné au VLAN</strong> : le serveur DHCP doit donc être <strong>dans le même domaine de diffusion que les clients</strong>, c'est-à-dire sur l'interface de passerelle du VLAN 300.</p>
+                <pre>VFW : service DHCP activé sur VLANIF300
+      plage   : 192.168.10.100 – 192.168.10.200 (ex.)
+      passerelle (option 3) : 192.168.10.1
+      DNS (option 6) : serveur DNS configuré</pre>
+                <ul>
+                <li>Le <strong>commutateur d'accès ONG</strong> est un équipement L2 : il ne peut pas être serveur DHCP.</li>
+                <li>Le <strong>routeur ONG</strong> (10.10.0.1) est dans un <em>autre</em> VLAN (350) : les DISCOVER des postes ne l'atteignent pas directement — sauf à configurer un <strong>relais DHCP (dhcp relay / IP helper)</strong> sur le VFW vers un serveur central, variante acceptable si l'ONG impose son infrastructure.</li>
+                </ul>
+                <div class="tip">🧠 Règle générale : <strong>serveur DHCP sur l'interface passerelle du VLAN des clients</strong> (ou relais vers un serveur central) — jamais « au hasard » dans le réseau.</div>
+              `,
               statement: "<strong>Sur quel équipement et éventuellement sur quelle interface peut-on activer le service DHCP</strong> pour le réseau de l'ONG ?" },
           ],
         },
@@ -939,23 +1092,116 @@ ON CONFLICT DO NOTHING;</pre>
           id: "reseaux-p2",
           title: "Partie 2 : Sécurité (IDS/IPS, ACL)",
           questions: [
-            { id: "q12", label: "Q12", title: "Identifier trois vulnérabilités de l'architecture", status: "todo", images: ["fb_photo_022.jpg", "fb_photo_023.jpg"],
+            { id: "q12", label: "Q12", title: "Identifier trois vulnérabilités de l'architecture", status: "done", images: ["fb_photo_022.jpg", "fb_photo_023.jpg"],
+              correction: `
+                <h4>✅ Trois vulnérabilités (celles du scénario)</h4>
+                <ol>
+                <li><strong>RDP exposé sur Internet :</strong> le port 3389 du serveur web en DMZ répond aux scans externes (scénario : port scanning + alerte RDP). Un service d'administration sensible ne doit jamais être joignable depuis Internet — porte d'entrée privilégiée des ransomwares.</li>
+                <li><strong>Angle mort de détection :</strong> l'IDS n'écoute <strong>que la DMZ</strong>, en mode promiscuous. Tout le trafic <strong>LAN ↔ SRV</strong> (dont l'accès direct à la base de données) est <strong>invisible</strong> : une attaque interne ne déclenche aucune alerte.</li>
+                <li><strong>Contournement de la politique d'accès :</strong> le routeur <code>R1</code> route LAN→SRV <strong>sans filtrage</strong> : n'importe quel poste du LAN peut joindre directement la base de données (port 1433), alors que la politique impose de passer par le serveur d'applications. Un poste compromis = accès direct à la donnée critique, sans passer par la couche censée contrôler.</li>
+                </ol>
+                <div class="tip">🧠 Le défaut commun : des zones (<code>LAN/DMZ/SRV</code>) dessinées sur le papier mais <strong>non enforced</strong> — ni pare-feu entre LAN et SRV, ni IPS inline, ni filtrage du RDP entrant. D'où les sections B/C (ACL sur R1, 2ᵉ IDS/IPS, Zero Trust).</div>
+              `,
               statement: "Architecture : LAN 192.168.10.0/24, DMZ 172.16.1.0/24 (web + DNS), SRV 10.0.0.0/24 (BD, applications, messagerie), FW1, routeur interne R1, IDS en mode promiscuous sur la DMZ. Scénario : port scanning sur le serveur web, trafic RDP (3389) suspect, accès direct des employés à la BD (1433). <strong>Identifier trois (3) vulnérabilités ou faiblesses de conception.</strong>" },
-            { id: "q13", label: "Q13", title: "IDS vs IPS : différence et réponse de l'IDS en mode écoute", status: "todo", images: ["fb_photo_023.jpg"],
+            { id: "q13", label: "Q13", title: "IDS vs IPS : différence et réponse de l'IDS en mode écoute", status: "done", images: ["fb_photo_023.jpg"],
+              correction: `
+                <h4>✅ IDS vs IPS</h4>
+                <table>
+                <tr><th>Critère</th><th>IDS — Détection d'intrusion</th><th>IPS — Prévention d'intrusion</th></tr>
+                <tr><td><strong>Position</strong></td><td>Hors bande (port miroir/SPAN, tap) : reçoit une <em>copie</em> du trafic, en mode promiscuous/écoute</td><td><strong>En ligne</strong> (inline, « bump in the wire ») : tout le trafic le traverse</td></tr>
+                <tr><td><strong>Action</strong></td><td>Analyse (signatures + heuristiques), <strong>alerte et journalise</strong> — ne bloque rien</td><td>Analyse <strong>et rejette</strong> le trafic malveillant en temps réel (drop/reset de session)</td></tr>
+                <tr><td><strong>Impact</strong></td><td>Aucun sur le réseau, aucune latence ; détection a posteriori</td><td>Peut bloquer une vraie attaque, mais ajoute latence et risque de panne/faux positifs en ligne</td></tr>
+                </table>
+                <h4>✅ Réponse de l'IDS actuel face au RDP suspect</h4>
+                <p>En mode écoute, l'IDS peut <strong>détecter et alerter</strong> (le trafic RDP vers le serveur web est anormal : protocole non exposé en DMZ) et <strong>journaliser</strong> l'événement pour l'équipe de sécurité. Mais il ne peut <strong>ni bloquer, ni fermer la connexion</strong> : le trafic continue de passer, et l'exploitation peut réussir <em>avant</em> toute réaction humaine. D'où l'intérêt d'un IPS inline (Q18) aux points critiques.</p>
+              `,
               statement: "<strong>Expliquer la différence entre un IDS et un IPS.</strong> Quel type de réponse l'IDS actuel (en mode écoute) peut-il fournir face à l'alerte de trafic RDP suspect ?" },
-            { id: "q14", label: "Q14", title: "Trafic LAN ↔ SRV suffisamment contrôlé ?", status: "todo", images: ["fb_photo_023.jpg"],
+            { id: "q14", label: "Q14", title: "Trafic LAN ↔ SRV suffisamment contrôlé ?", status: "done", images: ["fb_photo_023.jpg"],
+              correction: `
+                <h4>✅ Non — le trafic LAN ↔ SRV n'est pas contrôlé</h4>
+                <ul>
+                <li>Entre le LAN (192.168.10.0/24) et le réseau serveurs (10.0.0.0/24), tout transite par le <strong>routeur interne R1</strong>… qui ne fait que <strong>router</strong> : aucune ACL, aucune règle de filtrage n'y est configurée dans l'architecture actuelle.</li>
+                <li>Conséquence du scénario : les employés <strong>accèdent directement au serveur de base de données (port 1433)</strong>, alors que la politique de sécurité exige que <strong>toutes les requêtes passent par le serveur d'applications</strong>. La règle existe sur le papier, rien ne l'applique.</li>
+                </ul>
+                <h4>✅ Équipement qui devrait gérer ce contrôle</h4>
+                <p>Un <strong>pare-feu interne (inter-zones)</strong> placé <strong>entre le LAN et le SRV</strong>, appliquant une politique stateful par défaut-deny : seuls le serveur d'applications → BD (1433) et l'administration SSH depuis la station dédiée sont autorisés. À défaut immédiat, des <strong>ACL étendues sur R1</strong> (section B, Q15) constituent le contrôle minimal — mais un vrai pare-feu interne reste la cible (filtrage stateful, journalisation, IPS intégrable).</p>
+                <div class="tip">🧠 Un routeur ne filtre pas par conception : « ça route, donc ça passe ». Sans ACL/pare-feu entre deux zones, la segmentation n'est que visuelle sur le schéma.</div>
+              `,
               statement: "Le trafic entre le Réseau Interne (LAN) et le Réseau Serveurs (SRV) est-il <strong>suffisamment contrôlé</strong> ? Justifier en citant l'équipement qui devrait idéalement gérer ce contrôle." },
-            { id: "q15", label: "Q15", title: "ACL étendues sur R1 (règles 1 et 2)", status: "todo", images: ["fb_photo_024.jpg"],
+            { id: "q15", label: "Q15", title: "ACL étendues sur R1 (règles 1 et 2)", status: "done", images: ["fb_photo_024.jpg"],
+              correction: `
+                <h4>✅ Séquence d'ACL étendues pour R1</h4>
+                <p><strong>Application :</strong> en <strong>sortie (outbound)</strong> sur l'interface de R1 connectant le réseau Serveurs (SRV) — on filtre tout ce qui s'apprête à <em>entrer</em> dans SRV en provenance du LAN. Le « port » est le <strong>port de destination</strong> du flux.</p>
+                <table>
+                <tr><th>[N°ACL]</th><th>[Action]</th><th>[Protocole]</th><th>[Adresse source]</th><th>[Port destination]</th><th>[Description]</th></tr>
+                <tr><td>10</td><td><strong>Permit</strong></td><td>TCP</td><td>10.0.0.10 (serveur d'applications)</td><td>1433</td><td>Règle 1 : seul le serveur d'applications peut parler à la BD 10.0.0.20 (TCP/1433)</td></tr>
+                <tr><td>20</td><td><strong>Permit</strong></td><td>TCP</td><td>192.168.10.50 (station d'administration)</td><td>22</td><td>Règle 2 (exception) : SSH de gestion vers tous les serveurs 10.0.0.0/24</td></tr>
+                <tr><td>30</td><td><strong>Deny</strong></td><td>IP (tous)</td><td>any (toute source)</td><td>any</td><td>Règle 2 : tout autre trafic LAN ↔ SRV interdit</td></tr>
+                </table>
+                <pre>access-list 100 permit tcp host 10.0.0.10 host 10.0.0.20 eq 1433
+access-list 100 permit tcp host 192.168.10.50 10.0.0.0 0.0.0.255 eq 22
+access-list 100 deny   ip any any
+! (en Cisco, le deny final implicite existe déjà : la ligne 30 le rend explicite et journalisable)</pre>
+                <div class="tip">🧠 Syntaxe Cisco équivalente ci-dessus ; la forme tableau demandée par le sujet (sans destination explicite) est remplie dans le tableau. L'essentiel : <strong>permits spécifiques d'abord, deny général en dernier</strong> (Q16).</div>
+              `,
               statement: "Politique : (1) seul le serveur d'applications 10.0.0.10 → BD 10.0.0.20 sur TCP 1433 ; (2) tout autre trafic LAN→SRV interdit, sauf SSH (22) depuis la station d'administration 192.168.10.50 vers tous les serveurs. <strong>Proposer une séquence d'ACL étendues pour R1</strong> (inbound/outbound sur l'interface SRV) au format [N°ACL]:[Action]:[Protocole]:[source]:[Port]:[description]." },
-            { id: "q16", label: "Q16", title: "Importance de l'ordre des règles ACL", status: "todo", images: ["fb_photo_024.jpg"],
+            { id: "q16", label: "Q16", title: "Importance de l'ordre des règles ACL", status: "done", images: ["fb_photo_024.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <p>Une ACL est traitée <strong>séquentiellement, de haut en bas</strong>, et la <strong>première règle qui correspond au paquet décide</strong> de son sort (permit/deny) — les règles suivantes ne sont jamais évaluées pour ce paquet.</p>
+                <ul>
+                <li><strong>Ordre correct (spécifique → général) :</strong> 10 (app→BD:1433), 20 (SSH admin:22), 30 (deny any). Les flux autorisés correspondent aux permits <em>avant</em> d'atteindre le deny général.</li>
+                <li><strong>Si le deny général est placé en premier :</strong> <em>tout</em> paquet LAN↔SRV correspond immédiatement à <code>deny any any</code> → les permits 10 et 20 deviennent <strong>du code mort, jamais atteint</strong>. Résultat : le serveur d'applications ne peut plus joindre la BD et l'admin ne peut plus faire de SSH — panne totale du service légitime, en plus d'une ACL qui a l'air correcte « en la lisant ». C'est l'erreur classique d'ACL.</li>
+                </ul>
+                <div class="tip">🧠 Règle d'or des ACL : <strong>du plus spécifique au plus général</strong>, et le deny final en dernier (il ne sert qu'à bloquer ce qui n'a rien autorisé avant).</div>
+              `,
               statement: "<strong>Expliquer l'importance de l'ordre des règles</strong> dans l'ACL proposée. Que se passerait-il si la règle d'interdiction générale était placée avant les règles d'autorisation spécifiques ?" },
-            { id: "q17", label: "Q17", title: "Pourquoi une ACL standard n'est pas appropriée", status: "todo", images: ["fb_photo_024.jpg"],
+            { id: "q17", label: "Q17", title: "Pourquoi une ACL standard n'est pas appropriée", status: "done", images: ["fb_photo_024.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <p>Une ACL <strong>standard</strong> ne filtre que sur l'<strong>adresse source</strong> (et rien d'autre). Or la politique à appliquer parle de <strong>destinations et de ports</strong> :</p>
+                <ul>
+                <li>Autoriser le serveur d'applications <strong>vers la BD sur TCP/1433 uniquement</strong> — une ACL standard autorisant la source 10.0.0.10 l'autoriserait vers <em>tous</em> les serveurs et <em>tous</em> les ports : beaucoup trop permissif.</li>
+                <li>Autoriser le SSH (port <strong>22 de destination</strong>) depuis la station d'administration — impossible à exprimer sans critère de port.</li>
+                <li>Bloquer les accès directs du LAN à <strong>10.0.0.20:1433</strong> tout en laissant passer le reste — impossible sans adresse <strong>destination</strong> et protocole.</li>
+                </ul>
+                <p>Il faut donc une ACL <strong>étendue (extended)</strong> : source + destination + protocole + ports. C'est pour cela que le sujet impose des « ACL étendues » en Q15.</p>
+                <div class="tip">🧠 Standard = « qui peut parler » ; étendue = « <strong>qui peut parler à qui, comment (protocole/port)</strong> ». Dès qu'un port ou une destination entrent en jeu, la standard est disqualifiée.</div>
+              `,
               statement: "<strong>Pourquoi l'utilisation d'une ACL standard ne serait-elle pas appropriée</strong> pour ce scénario ?" },
-            { id: "q18", label: "Q18", title: "Emplacement supplémentaire pour un second IDS/IPS", status: "todo", images: ["fb_photo_024.jpg"],
+            { id: "q18", label: "Q18", title: "Emplacement supplémentaire pour un second IDS/IPS", status: "done", images: ["fb_photo_024.jpg"],
+              correction: `
+                <h4>✅ Emplacement recommandé : entre le Réseau Interne (LAN) et le Réseau Serveurs (SRV)</h4>
+                <p>Placer le second IDS/IPS <strong>sur la liaison LAN ↔ SRV</strong> (en <strong>inline-mode IPS</strong> si possible, derrière le futur pare-feu interne ; à défaut IDS sur port miroir du switch SRV) — c'est-à-dire exactement à l'endroit du trafic aujourd'hui invisible (Q12).</p>
+                <ul>
+                <li><strong>Attaques désormais détectées/prévenues :</strong> accès direct d'un poste compromis à la BD (1433) contournant le serveur d'applications, scans internes vers les serveurs, mouvements latéraux et téléchargements de malware depuis le LAN vers SRV.</li>
+                <li><strong>Complémentarité :</strong> l'IDS existant couvre la DMZ (menaces externes) ; ce nouvel équipement couvre la menace <em>interne</em> — les deux angles morts du scénario sont enfin instrumentés.</li>
+                <li><strong>En mode IPS inline</strong> à cet endroit, on ne se contente pas d'alerter : les flux interdits (ex. LAN→BD:1433 direct) sont <strong>bloqués en temps réel</strong>, ce que l'IDS en écoute de la DMZ ne peut pas faire (Q13).</li>
+                </ul>
+                <div class="tip">🧠 Positionner la détection <strong>là où la politique doit être appliquée</strong> : entre les zones LAN et SRV, pas dans la DMZ déjà couverte. (Alternative acceptable : sur le segment SRV via SPAN, en détection seule.)</div>
+              `,
               statement: "<strong>Recommander un emplacement supplémentaire</strong> pour le déploiement d'un second IDS/IPS, justifier le choix et expliquer quel type d'attaque cet emplacement permettrait de mieux détecter ou prévenir." },
-            { id: "q19", label: "Q19", title: "Alerte RDP sur le serveur web : deux actions immédiates", status: "todo", images: ["fb_photo_024.jpg"],
+            { id: "q19", label: "Q19", title: "Alerte RDP sur le serveur web : deux actions immédiates", status: "done", images: ["fb_photo_024.jpg"],
+              correction: `
+                <h4>✅ Deux actions immédiates (sur le serveur web lui-même)</h4>
+                <ol>
+                <li><strong>Fermer le service RDP :</strong> arrêter/désactiver le service <em>Bureau à distance</em> sur le serveur web (le RDP n'a pas à être exposé en DMZ), fermer toutes les sessions RDP actives, et ne le réactiver — si un besoin d'administration subsiste — que depuis le réseau interne ou une station d'administration/VPN, jamais depuis Internet.</li>
+                <li><strong>Investiguer et assainir le serveur :</strong> examiner les journaux de sécurité (connexions RDP réussies/échouées, comptes utilisés), vérifier les comptes administrateurs et sessions ouvertes, déconnecter tout compte inconnu, <strong>réinitialiser les mots de passe</strong> suspects, appliquer les correctifs et lancer un scan EDR/antimalware complet pour écarter une compromission (le trafic 3389 peut être une tentative… ou la trace d'une prise de main déjà réussie).</li>
+                </ol>
+                <div class="tip">🧠 Le pare-feu (barrière réseau) est nécessaire mais pas suffisant : si le service tourne encore et que des identifiants ont fuité, l'attaquant entre par une autre règle mal fermée. On <strong>éteint le service et on vérifie le système</strong>, puis seulement on rouvre proprement.</div>
+              `,
               statement: "Le serveur web de la DMZ a généré une alerte RDP (port 3389) : <strong>décrire deux (2) actions immédiates</strong> à prendre sur le serveur web lui-même pour mitiger ce risque, en plus de la configuration du pare-feu." },
-            { id: "q20", label: "Q20", title: "Recommandation stratégique long terme (Zero Trust…)", status: "todo", images: ["fb_photo_025.jpg"],
+            { id: "q20", label: "Q20", title: "Recommandation stratégique long terme (Zero Trust…)", status: "done", images: ["fb_photo_025.jpg"],
+              correction: `
+                <h4>✅ Recommandation : Zero Trust + micro-segmentation</h4>
+                <p>Sortir du modèle « périmètre de confiance » (dedans = trusted, dehors = hostile) — précisément ce qui a échoué ici : un poste du LAN « interne » atteignait la BD sans contrôle. Le <strong>Zero Trust</strong> pose le principe inverse : <strong>« ne jamais faire confiance, toujours vérifier »</strong>, quel que soit l'endroit d'où vient la connexion.</p>
+                <ul>
+                <li><strong>Micro-segmentation :</strong> politiques par application/identité plutôt que par grands réseaux — seul le serveur d'applications (identifié) peut joindre la BD sur 1433 ; l'administration passe par un bastion avec MFA ; le serveur web DMZ ne peut rien initier vers le LAN/SRV.</li>
+                <li><strong>Vérification systématique :</strong> authentification forte (MFA), état de l'appareil (EDR, conformité), contexte — à <em>chaque</em> accès, plus de « déjà dedans donc OK ».</li>
+                <li><strong>Supervision continue :</strong> journalisation centralisée (SIEM/SOC), IDS/IPS aux points de convergence, gestion des correctifs et des identités privilégiées.</li>
+                </ul>
+                <div class="tip">🧠 <strong>Avantage décisif :</strong> même si un poste du LAN ou le serveur web DMZ est compromis, l'attaquant ne peut pas <strong>rebondir latéralement</strong> vers la BD — chaque saut est ré-authentifié et autorisé par la politique. La compromission reste contenue à la zone touchée, au lieu de la faille actuelle où tout le réseau interne est un boulevard.</div>
+              `,
               statement: "<strong>Proposer une recommandation stratégique à long terme</strong> pour améliorer la posture de sécurité, au-delà des ACL et des IDS/IPS (ex. : Zero Trust, micro-segmentation…). Développer brièvement l'avantage de cette approche." },
           ],
         },
