@@ -4,7 +4,7 @@
    et remplir le champ correction (HTML) — le menu, la progression
    et la navigation Précédent/Suivant se mettent à jour tout seuls.
    ============================================================ */
-const TECH2025 = {
+window.TECH2025 = {
   exam: {
     title: "Concours des Technologues — 22-23 décembre 2025",
     subtitle: "Épreuve écrite · Sciences et Techniques Informatiques · 6 heures · 100 points",

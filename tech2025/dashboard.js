@@ -4,7 +4,12 @@
 (function () {
   "use strict";
 
-  var DATA = window.TECH2025;
+  var DATA = window.TECH2025 || (typeof TECH2025 !== "undefined" ? TECH2025 : null);
+  if (!DATA) {
+    document.getElementById("content").innerHTML =
+      "<p>⚠️ Erreur de chargement des données (<code>data.js</code>). Rechargez la page.</p>";
+    return;
+  }
   var content = document.getElementById("content");
   var breadcrumb = document.getElementById("breadcrumb");
   var menu = document.getElementById("menu");
@@ -111,11 +116,22 @@
       );
     }).join("");
 
+    var doneCards = FLAT.filter(function (f) { return f.q.status === "done"; }).map(function (f) {
+      return (
+        '<a class="done-card" href="' + f.href + '">' +
+        '<span class="done-badge">✅ ' + esc(f.q.label) + "</span>" +
+        "<b>" + esc(f.q.title) + "</b>" +
+        "<small>" + esc(f.part.num) + ". " + esc(f.part.title) + " · " + esc(f.exo.title) + "</small></a>"
+      );
+    }).join("");
+
     content.innerHTML =
       '<div class="hero"><h1>🎓 Concours des Technologues 2025</h1>' +
       "<p>" + esc(DATA.exam.subtitle) + ". Voici la correction <strong>exercice par exercice, question par question</strong> — utilisez le menu de gauche pour naviguer, ou cliquez sur « Continuer » pour reprendre là où nous nous sommes arrêtés.</p>" +
       '<a class="cta" href="' + FIRST_TODO.href + '">▶ Continuer la correction (' + esc(FIRST_TODO.q.label) + " — " + esc(FIRST_TODO.q.title) + ")</a>" +
+      (DONE > 0 ? '<a class="cta cta-secondary" href="' + FLAT.find(function (f) { return f.q.status === "done"; }).href + '">✅ Voir les questions déjà corrigées</a>' : "") +
       '<div class="badges"><span>📚 ' + FLAT.length + " questions au total</span><span>✅ " + DONE + " corrigées</span><span>🚧 " + (FLAT.length - DONE) + " à corriger</span></div></div>" +
+      (DONE > 0 ? '<h2 class="section-h">✅ Déjà corrigées</h2><div class="done-cards">' + doneCards + "</div>" : "") +
       '<h2 class="section-h">Les 5 parties de l\'épreuve</h2><div class="part-cards">' + cards + "</div>";
     buildMenu(null);
   }
