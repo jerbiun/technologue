@@ -549,35 +549,350 @@ semaphore segBD = 1 ;   // segment BD</pre>
           id: "sna",
           title: "Schéma relationnel SNA et requêtes SQL",
           questions: [
-            { id: "q01", label: "Q01", title: "Participation_Visiteur non en 2FN : montrer et corriger", status: "todo", images: ["fb_photo_014.jpg"],
+            { id: "q01", label: "Q01", title: "Participation_Visiteur non en 2FN : montrer et corriger", status: "done", images: ["fb_photo_014.jpg"],
+              correction: `
+                <h4>✅ Démonstration : dépendances partielles</h4>
+                <p>Clé primaire composite : <code>(id_visite, id_visiteur)</code>. Or deux attributs ne dépendent que d'<strong>une partie</strong> de la clé :</p>
+                <ul>
+                <li><code>id_visite → date_debut_visite</code> : la date/heure est celle de la <strong>visite</strong>, elle ne dépend pas du visiteur → <strong>dépendance partielle</strong>.</li>
+                <li><code>id_visiteur → email_visiteur</code> : l'e-mail est celui du <strong>visiteur</strong>, il ne dépend pas de la visite → <strong>dépendance partielle</strong>.</li>
+                <li><code>date_inscription, commentaire</code> ne dépendent, eux, que du <strong>couple complet</strong> (ils sont corrects ici).</li>
+                </ul>
+                <p>La 2FN exige que tout attribut non-clé dépende de <strong>toute</strong> la clé → la relation proposée <strong>n'est pas en 2FN</strong> ❌ (redondances : même date répétée pour chaque participant d'une visite, même e-mail répété à chaque participation).</p>
+                <h4>✅ Correction (déplacer chaque attribut dans sa table d'origine)</h4>
+                <pre>Visite(id_visite, ..., date_heure, ...)
+Visiteur(id_visiteur, ..., email, ...)
+Participation_Visiteur(#id_visite, #id_visiteur,
+                       date_inscription, commentaire)</pre>
+                <p>La relation nettoyée ne garde que des attributs dépendant de la clé <strong>complète</strong> → <strong>2FN respectée</strong> ✅ (c'est exactement la relation du schéma fourni page 14).</p>
+              `,
               statement: "Montrer que la relation Participation_Visiteur(#id_visite, #id_visiteur, date_inscription, commentaire, date_debut_visite, email_visiteur) <strong>n'est pas en 2FN</strong> et proposer la correction pour qu'elle le soit." },
-            { id: "q02", label: "Q02", title: "Spécialisation visiteurs nationaux / internationaux", status: "todo", images: ["fb_photo_014.jpg"],
+            { id: "q02", label: "Q02", title: "Spécialisation visiteurs nationaux / internationaux", status: "done", images: ["fb_photo_014.jpg"],
+              correction: `
+                <h4>✅ Solution retenue : supergénéralisation + tables des spécialisations</h4>
+                <p>Mapping classique d'une spécialisation EER <strong>disjointe et totale</strong> : la table mère garde les attributs communs, chaque sous-type a sa table dont la clé est <strong>à la fois PK et FK</strong> vers la mère.</p>
+                <pre>Visiteur(id_visiteur PK, nom, prenom, email, telephone,
+         nationalite, type_visiteur,
+         CHECK (type_visiteur IN ('NATIONAL','INTERNATIONAL')),
+         UNIQUE (id_visiteur, type_visiteur))
+
+Visiteur_National(id_visiteur PK, type_visiteur,
+         ville_residence NOT NULL,
+         CHECK (type_visiteur = 'NATIONAL'),
+         FK (id_visiteur, type_visiteur)
+           → Visiteur(id_visiteur, type_visiteur))
+
+Visiteur_International(id_visiteur PK, type_visiteur,
+         pays_residence NOT NULL,
+         CHECK (type_visiteur = 'INTERNATIONAL'),
+         FK (id_visiteur, type_visiteur)
+           → Visiteur(id_visiteur, type_visiteur))</pre>
+                <ul>
+                <li><strong>Disjointe :</strong> un visiteur NATIONAL ne peut pas avoir de ligne dans la table INTERNATIONAL (et inversement) grâce à la clé étrangère composite + les <code>CHECK</code> sur <code>type_visiteur</code>.</li>
+                <li><strong>Totale :</strong> tout visiteur doit être dans exactement une sous-table — contrainte applicative/trigger différé (le SQL standard ne peut pas l'exprimer déclarativement, la FK garantit la réciproque).</li>
+                <li><strong>Aucun NULL</strong> : <code>ville_residence</code>/<code>pays_residence</code> sont NOT NULL dans leur table ; extensible (une 3ᵉ catégorie = une nouvelle table, sans modifier l'existant).</li>
+                </ul>
+                <div class="tip">🧠 Alternative écartée (table unique + colonnes nullables + CHECK exclusif) : plus simple mais fragile en NOT NULL et peu extensible. La solution PK=FK est la réponse « modèle logique relationnel » complète attendue.</div>
+              `,
               statement: "Distinguer les visiteurs <strong>nationaux</strong> (ville de résidence) et <strong>internationaux</strong> (pays de résidence). Proposer une modification du modèle logique relationnel prenant en compte cette spécialisation, en justifiant le choix (structure des tables, clés, contraintes)." },
-            { id: "q03", label: "Q03", title: "CREATE TABLE Site (unicité composite + validation)", status: "todo", images: ["fb_photo_015.jpg"],
+            { id: "q03", label: "Q03", title: "CREATE TABLE Site (unicité composite + validation)", status: "done", images: ["fb_photo_015.jpg"],
+              correction: `
+                <h4>✅ Requête de création</h4>
+                <pre>CREATE TABLE Site (
+    id_site            INTEGER GENERATED ALWAYS AS IDENTITY,
+    nom                VARCHAR(100) NOT NULL,
+    latitude           DECIMAL(9,6) NOT NULL,
+    longitude          DECIMAL(9,6) NOT NULL,
+    periode_historique VARCHAR(100),
+    superficie_m2      DECIMAL(12,2) NOT NULL,
+    statut_protection  VARCHAR(50),
+
+    CONSTRAINT pk_site PRIMARY KEY (id_site),
+    -- Unicité composite : le COUPLE (latitude, longitude) est unique
+    CONSTRAINT uq_site_coordonnees
+        UNIQUE (latitude, longitude),
+    -- Validation : superficie strictement positive
+    CONSTRAINT ck_site_superficie_positive
+        CHECK (superficie_m2 &gt; 0)
+);</pre>
+                <div class="tip">🧠 Piège à éviter : <code>UNIQUE(latitude, longitude)</code> garantit l'unicité du <strong>couple</strong> — deux sites peuvent partager la même latitude si les longitudes diffèrent. Ne pas confondre avec deux contraintes UNIQUE séparées.</div>
+              `,
               statement: "Écrire une requête SQL pour <strong>créer la table Site</strong> avec une contrainte d'unicité composite sur les coordonnées géographiques et une contrainte de validation garantissant une superficie strictement positive." },
-            { id: "q04", label: "Q04", title: "Visiteurs ayant participé à plus d'une visite (JOIN)", status: "todo", images: ["fb_photo_015.jpg"],
+            { id: "q04", label: "Q04", title: "Visiteurs ayant participé à plus d'une visite (JOIN)", status: "done", images: ["fb_photo_015.jpg"],
+              correction: `
+                <h4>✅ Requête (jointure + agrégation)</h4>
+                <pre>SELECT v.nom, v.prenom, v.email
+FROM Visiteur v
+JOIN Participation_Visiteur p
+  ON p.id_visiteur = v.id_visiteur
+GROUP BY v.id_visiteur, v.nom, v.prenom, v.email
+HAVING COUNT(DISTINCT p.id_visite) &gt; 1;</pre>
+                <ul>
+                <li><code>JOIN</code> sur la clé étrangère <code>id_visiteur</code> : relie chaque visiteur à ses participations.</li>
+                <li><code>GROUP BY</code> visiteur, puis <code>HAVING COUNT(DISTINCT id_visite) &gt; 1</code> : le filtre porte sur l'<strong>agrégat</strong>, donc <code>HAVING</code> (pas <code>WHERE</code>, qui filtre les lignes avant regroupement).</li>
+                </ul>
+                <div class="tip">🧠 <code>COUNT(DISTINCT …)</code> protège contre d'éventuels doublons d'inscription ; avec la PK composite stricte, <code>COUNT(*)</code> donnerait le même résultat.</div>
+              `,
               statement: "Écrire une requête SQL pour lister les visiteurs (nom, prénom, email) qui ont participé à <strong>plus d'une visite</strong>. (UTILISER LA JOINTURE.)" },
-            { id: "q05", label: "Q05", title: "Visites complètes (JOIN)", status: "todo", images: ["fb_photo_015.jpg"],
+            { id: "q05", label: "Q05", title: "Visites complètes (JOIN)", status: "done", images: ["fb_photo_015.jpg"],
+              correction: `
+                <h4>✅ Requête (visites où inscrits = capacité)</h4>
+                <pre>SELECT v.id_visite, v.date_heure, v.type_visite,
+       s.nom AS nom_site,
+       COUNT(p.id_visiteur) AS nb_inscrits,
+       v.nb_places_max
+FROM Visite v
+JOIN Site s
+  ON s.id_site = v.id_site
+JOIN Participation_Visiteur p
+  ON p.id_visite = v.id_visite
+GROUP BY v.id_visite, v.date_heure, v.type_visite,
+         s.nom, v.nb_places_max
+HAVING COUNT(p.id_visiteur) = v.nb_places_max;</pre>
+                <ul>
+                <li>Le <code>JOIN</code> avec <code>Participation_Visiteur</code> permet de compter les inscrits par visite.</li>
+                <li>Le critère « complète » est une comparaison entre un <strong>agrégat</strong> (<code>COUNT</code>) et une colonne (<code>nb_places_max</code>) → <code>HAVING</code>, pas <code>WHERE</code>.</li>
+                </ul>
+                <div class="tip">🧠 Une visite sans aucun inscrit n'apparaît pas (JOIN interne) — sans impact ici puisque <code>nb_places_max &gt; 0</code> : elle ne serait de toute façon pas « complète ».</div>
+              `,
               statement: "Écrire une requête SQL pour afficher les <strong>visites complètes</strong> (nombre d'inscrits = nb_places_max). (UTILISER LA JOINTURE.)" },
-            { id: "q06", label: "Q06", title: "Guides ayant animé plus de 5 visites en 2025 (JOIN)", status: "todo", images: ["fb_photo_015.jpg"],
+            { id: "q06", label: "Q06", title: "Guides ayant animé plus de 5 visites en 2025 (JOIN)", status: "done", images: ["fb_photo_015.jpg"],
+              correction: `
+                <h4>✅ Requête (double jointure + filtre année + HAVING)</h4>
+                <pre>SELECT g.nom, g.prenom,
+       COUNT(DISTINCT a.id_visite) AS nb_visites_2025
+FROM Guide g
+JOIN Animation_Guide a
+  ON a.id_guide = g.id_guide
+JOIN Visite v
+  ON v.id_visite = a.id_visite
+WHERE YEAR(v.date_heure) = 2025
+GROUP BY g.id_guide, g.nom, g.prenom
+HAVING COUNT(DISTINCT a.id_visite) &gt; 5;</pre>
+                <ul>
+                <li>Deux jointures : <code>Guide → Animation_Guide → Visite</code> (le guide n'est lié aux visites que via la table d'animation).</li>
+                <li><code>YEAR(v.date_heure) = 2025</code> : indication fournie par le sujet pour filtrer l'année.</li>
+                <li><code>COUNT(DISTINCT id_visite) &gt; 5</code> dans <code>HAVING</code> : « plus de 5 » est strict.</li>
+                </ul>
+                <div class="tip">🧠 Forme équivalente <em>sargable</em> (exploite les index, cf. Q08) : <code>v.date_heure &gt;= '2025-01-01' AND v.date_heure &lt; '2026-01-01'</code> — à préférer en optimisation, <code>YEAR()</code> reste la réponse directe attendue.</div>
+              `,
               statement: "Écrire une requête SQL pour afficher les noms des guides qui ont animé <strong>plus de 5 visites en 2025</strong>. (UTILISER LA JOINTURE.) Indication : YEAR(date_heure) = 2025." },
-            { id: "q07", label: "Q07", title: "Vue matérialisée Statistiques_Frequentation_Mensuelle", status: "todo", images: ["fb_photo_015.jpg"],
+            { id: "q07", label: "Q07", title: "Vue matérialisée Statistiques_Frequentation_Mensuelle", status: "done", images: ["fb_photo_015.jpg"],
+              correction: `
+                <h4>✅ Définition de la vue matérialisée</h4>
+                <pre>CREATE MATERIALIZED VIEW Statistiques_Frequentation_Mensuelle AS
+SELECT s.id_site,
+       s.nom AS nom_site,
+       DATE_TRUNC('month', v.date_heure) AS mois,
+       COUNT(*) AS nb_visiteurs
+FROM Site s
+JOIN Visite v              ON v.id_site  = s.id_site
+JOIN Participation_Visiteur p ON p.id_visite = v.id_visite
+GROUP BY s.id_site, s.nom, DATE_TRUNC('month', v.date_heure);</pre>
+                <p><code>DATE_TRUNC('month', …)</code> ramène chaque visite au 1ᵉʳ du mois (ex. <code>2025-11-29 15:42:10 → 2025-11-01</code>) : le regroupement site × mois désiré.</p>
+                <h4>✅ Rafraîchissement nocturne</h4>
+                <pre>-- Index unique indispensable pour CONCURRENTLY
+CREATE UNIQUE INDEX uq_stats_site_mois
+    ON Statistiques_Frequentation_Mensuelle (id_site, mois);
+
+-- Job de nuit (cron / ordonnanceur du SGBD), ex. à 02h00 :
+REFRESH MATERIALIZED VIEW CONCURRENTLY
+    Statistiques_Frequentation_Mensuelle;</pre>
+                <div class="tip">⚠️ <strong>Vrai incrémental :</strong> le <code>REFRESH</code> de PostgreSQL recalcule <em>toute</em> la vue. Pour un rafraîchissement réellement incrémental, le job nocturne ne recalcule que les <strong>mois touchés par les nouvelles données</strong> (delta du jour écoulé : <code>DELETE</code> de la statistique du mois concerné puis <code>INSERT</code> du groupe recalculé, ou table de statistiques maintenue par <code>INSERT … ON CONFLICT DO UPDATE</code> avec le delta). Les SGBD comme Oracle (fast refresh) ou les agrégats continus le font nativement.</div>
+              `,
               statement: "Implémenter une <strong>vue SQL matérialisée</strong> Statistiques_Frequentation_Mensuelle calculant le nombre de visiteurs par site et par mois, avec <strong>rafraîchissement incrémental toutes les nuits</strong>. Indication : DATE_TRUNC('month', date_heure)." },
-            { id: "q08", label: "Q08", title: "Analyse/optimisation de la requête de fréquentation annuelle", status: "todo", images: ["fb_photo_015.jpg"],
+            { id: "q08", label: "Q08", title: "Analyse/optimisation de la requête de fréquentation annuelle", status: "done", images: ["fb_photo_015.jpg"],
+              correction: `
+                <h4>🔍 Analyse de la requête d'origine</h4>
+                <ul>
+                <li><code>YEAR(v.date_heure)</code> dans le <code>SELECT</code>/<code>GROUP BY</code> : fonction sur la colonne → prédicats non <em>sargables</em> sur cette colonne dans sa forme d'origine, index sur <code>date_heure</code> inutilisables pour le filtre par année.</li>
+                <li>Aucun index composite sur <code>Visite(id_site, date_heure)</code> : jointure + filtre <code>&gt;= '2024-01-01'</code> en balayage séquentiel probable.</li>
+                <li><code>GROUP BY s.id_site, s.nom</code> : <code>nom</code> est déterminé par la PK <code>id_site</code> (dépendance fonctionnelle) → regroupement redondant.</li>
+                </ul>
+                <h4>✅ Plan d'optimisation (les 3 axes demandés)</h4>
+                <p><strong>1. Index composites :</strong></p>
+                <pre>CREATE INDEX idx_visite_site_date
+    ON Visite (id_site, date_heure, id_visite);   -- index couvrant
+-- Participation_Visiteur(id_visite, id_visiteur) : PK déjà utilisable en couvrant</pre>
+                <p><strong>2. Réécriture :</strong> filtre <em>sargable</em> sur un intervalle (<code>date_heure &gt;= '2024-01-01' AND date_heure &lt; '2025-01-01'</code> pour l'année 2024, ou borne haute explicite), regroupement sur <code>s.id_site</code> seul (récupérer <code>s.nom</code> par jointure après agrégation), et <code>COUNT(p.id_visiteur)</code> → <code>COUNT(*)</code> (la PK garantit NOT NULL) sauf si l'on veut des visiteurs <em>distincts</em> (<code>COUNT(DISTINCT …)</code>, plus coûteux).</p>
+                <p><strong>3. Partition pruning :</strong> partitionner <code>Visite</code> par <code>RANGE(date_heure)</code> (mois ou années) : le prédicat d'intervalle écarte d'emblée toutes les partitions hors 2024 → seul le segment utile est lu. Combiné à l'index couvrant, on obtient un <em>Index Only Scan</em> + <em>Hash Join/Aggregate</em> (vérifiable par <code>EXPLAIN ANALYZE</code>).</p>
+                <div class="tip">🧠 Réutiliser la vue matérialisée de Q07 (stats mensuelles pré-agrégées) rend cette requête quasi gratuite : sommer les mois par site au lieu de rebalayer toutes les participations.</div>
+              `,
               statement: "Analyser la requête qui calcule la fréquentation annuelle par site et proposer un <strong>plan d'optimisation : index composites, réécriture et partition pruning</strong>." },
-            { id: "q09", label: "Q09", title: "EXCEPT et INTERSECT : visites guidées oui, visites libres non", status: "todo", images: ["fb_photo_015.jpg"],
+            { id: "q09", label: "Q09", title: "EXCEPT et INTERSECT : visites guidées oui, visites libres non", status: "done", images: ["fb_photo_015.jpg"],
+              correction: `
+                <h4>✅ Principe ensembliste</h4>
+                <p>« Toutes les visites guidées » = <strong>intersection</strong> des ensembles de participants de chaque visite guidée (<code>INTERSECT</code> répété) ; « aucune visite libre » = <strong>différence</strong> avec l'ensemble des participants aux visites libres (<code>EXCEPT</code>).</p>
+                <h4>✅ Écriture générale (division relationnelle + EXCEPT)</h4>
+                <p>Le nombre de visites guidées variant, l'intersection est écrite sous sa forme équivalente : un visiteur a participé à <em>toutes</em> les visites guidées du site en 2025 ssi son nombre de visites guidées distinctes égale leur total.</p>
+                <pre>WITH toutes_guidees AS (
+    SELECT p.id_visiteur
+    FROM Participation_Visiteur p
+    JOIN Visite v ON v.id_visite = p.id_visite
+    WHERE v.id_site = :id_site
+      AND v.type_visite = 'guidée'
+      AND YEAR(v.date_heure) = 2025
+    GROUP BY p.id_visiteur
+    HAVING COUNT(DISTINCT p.id_visite) = (
+        SELECT COUNT(*) FROM Visite v2
+        WHERE v2.id_site = :id_site
+          AND v2.type_visite = 'guidée'
+          AND YEAR(v2.date_heure) = 2025)
+),
+visites_libres AS (
+    SELECT p.id_visiteur
+    FROM Participation_Visiteur p
+    JOIN Visite v ON v.id_visite = p.id_visite
+    WHERE v.id_site = :id_site
+      AND v.type_visite = 'libre'
+      AND YEAR(v.date_heure) = 2025
+)
+SELECT id_visiteur FROM toutes_guidees
+EXCEPT
+SELECT id_visiteur FROM visites_libres;</pre>
+                <div class="tip">🧠 Forme « INTERSECT littérale » si le site a <em>exactement deux</em> visites guidées en 2025 : <code>(participants visite A INTERSECT participants visite B) EXCEPT participants libres</code>. La division ci-dessus est sa généralisation à N visites. Garde-fou : exiger un total &gt; 0 pour éviter le cas vide « vacuously true ».</div>
+              `,
               statement: "Écrire une requête SQL utilisant <strong>EXCEPT et INTERSECT</strong> pour identifier les visiteurs ayant participé à <strong>toutes les visites guidées d'un site donné en 2025, mais aucune visite libre</strong> à ce site." },
-            { id: "q10", label: "Q10", title: "Sous-requête corrélée : budget par artefact « rentable »", status: "todo", images: ["fb_photo_016.jpg"],
+            { id: "q10", label: "Q10", title: "Sous-requête corrélée : budget par artefact « rentable »", status: "done", images: ["fb_photo_016.jpg"],
+              correction: `
+                <h4>✅ Requête (sous-requêtes corrélées dans le SELECT)</h4>
+                <pre>SELECT cf.id_campagne,
+       s.nom AS nom_site,
+       ( cf.budget / NULLIF(
+           (SELECT COUNT(*) FROM Artefact a
+             WHERE a.id_campagne = cf.id_campagne), 0)
+       ) AS budget_par_artefact,
+       (SELECT CASE
+                  WHEN COUNT(a.id_artefact) = 0 THEN 'sans artefact'
+                  WHEN cf.budget / COUNT(a.id_artefact)
+                       &lt; (SELECT AVG(ratio) FROM (
+                               SELECT c2.budget / COUNT(a2.id_artefact) AS ratio
+                               FROM Campagne_Fouille c2
+                               JOIN Artefact a2
+                                 ON a2.id_campagne = c2.id_campagne
+                               GROUP BY c2.id_campagne) m)
+                       THEN 'rentable'
+                  ELSE 'non rentable'
+               END
+        FROM Artefact a
+        WHERE a.id_campagne = cf.id_campagne
+       ) AS indication
+FROM Campagne_Fouille cf
+JOIN Site s ON s.id_site = cf.id_site;</pre>
+                <ul>
+                <li><strong>Sous-requête corrélée :</strong> elle référence <code>cf.id_campagne</code> de la requête externe → réévaluée <strong>pour chaque campagne</strong> (c'est la définition d'une sous-requête corrélée).</li>
+                <li><code>NULLIF(…, 0)</code> : protège de la division par zéro pour une campagne sans artefact (ratio = NULL).</li>
+                <li><strong>Moyenne nationale :</strong> sous-requête scalaire non corrélée calculant la moyenne, sur toutes les campagnes ayant découvert au moins un artefact, du ratio budget ÷ nombre d'artefacts.</li>
+                </ul>
+                <div class="tip">🧠 « Rentable » = dépense <strong>par artefact découvert</strong> inférieure à la moyenne nationale : moins d'argent dépensé par trouvaille. (En SQL à division entière, forcer <code>CAST(cf.budget AS DECIMAL)</code>.)</div>
+              `,
               statement: "Écrire une <strong>sous-requête corrélée dans le SELECT</strong> pour afficher, pour chaque campagne de fouilles, le nom du site, le budget par artefact découvert (budget / COUNT(artefacts)) et l'indication « <strong>rentable</strong> » si ce ratio est inférieur à la moyenne nationale." },
-            { id: "q11", label: "Q11", title: "FULL OUTER JOIN Site–Organisation via Partenariat", status: "todo", images: ["fb_photo_016.jpg"],
+            { id: "q11", label: "Q11", title: "FULL OUTER JOIN Site–Organisation via Partenariat", status: "done", images: ["fb_photo_016.jpg"],
+              correction: `
+                <h4>✅ Requête (FULL OUTER JOIN chaînés via la table de liaison)</h4>
+                <pre>SELECT s.id_site,   s.nom AS site,
+       o.id_organisation, o.nom AS organisation,
+       p.date_debut, p.date_fin,
+       CASE
+           WHEN p.id_site IS NULL THEN 'absent'
+           WHEN CURRENT_DATE BETWEEN p.date_debut
+                 AND COALESCE(p.date_fin, DATE '9999-12-31')
+                THEN 'actif'
+           ELSE 'expiré'
+       END AS statut_partenariat
+FROM Site s
+FULL OUTER JOIN Partenariat p
+  ON p.id_site = s.id_site
+FULL OUTER JOIN Organisation o
+  ON o.id_organisation = p.id_organisation;</pre>
+                <ul>
+                <li><strong>Gestion des NULL :</strong> site sans partenariat → <code>p.*</code> et <code>o.*</code> sont NULL (lignes « étendues » du FULL JOIN) ; organisation sans partenariat → <code>s.*</code> et <code>p.*</code> NULL. Le <code>CASE</code> détecte l'absence via <code>p.id_site IS NULL</code>.</li>
+                <li><strong>Actif/expiré :</strong> partenariat actif si aujourd'hui ∈ [date_debut, date_fin] ; <code>date_fin NULL</code> = partenariat en cours (remplacée par une date lointaine via <code>COALESCE</code>).</li>
+                <li><strong>Robustesse :</strong> un site et une organisation apparaissent <em>toujours</em>, même sans liaison — c'est exactement l'intérêt du FULL OUTER JOIN ici.</li>
+                </ul>
+                <div class="tip">🧠 À noter : le FULL OUTER JOIN est supporté par PostgreSQL, Oracle, SQL Server — pas par MySQL (à émuler par un <code>LEFT JOIN … UNION … RIGHT JOIN</code>).</div>
+              `,
               statement: "Écrire une requête avec <strong>FULL OUTER JOIN</strong> entre Site et Organisation via la table de liaison Partenariat (id_site, id_organisation, date_debut, date_fin) pour lister tous les sites et toutes les organisations, en indiquant les partenariats actifs, expirés ou absents, avec <strong>gestion des NULL</strong>." },
-            { id: "q12", label: "Q12", title: "Stratégie de sauvegarde incrémentielle (SNA)", status: "todo", images: ["fb_photo_016.jpg"],
+            { id: "q12", label: "Q12", title: "Stratégie de sauvegarde incrémentielle (SNA)", status: "done", images: ["fb_photo_016.jpg"],
+              correction: `
+                <h4>✅ Stratégie proposée (4 éléments demandés)</h4>
+                <p><strong>1. Fréquence et logique :</strong> sauvegarde <strong>complète hebdomadaire</strong> (dimanche nuit, faible activité) + <strong>incrémentielle quotidienne</strong> du lundi au samedi (seuls les blocs modifiés depuis la dernière sauvegarde) + <strong>archivage continu des journaux</strong> (WAL/archivelog) pour un PITR à la minute. RPO visé : quelques minutes ; chaîne de restauration = dernière complète + tous les incrémentiels + rejeu des journaux.</p>
+                <p><strong>2. Outils/fonctionnalités du SGBD :</strong> PostgreSQL → <strong>pgBackRest/Barman</strong> (full+différentiel+incrémental, WAL archiving, restauration PITR) ; MySQL → Percona XtraBackup + binlogs ; SQL Server → sauvegardes différentielles + log ; Oracle → RMAN incrémental. Choix guidé par le SGBD en place, jamais un simple copier-coller de fichiers à chaud.</p>
+                <p><strong>3. Vérification d'intégrité :</strong> sommes de contrôle (checksums) des sauvegardes, validation du catalogue (<code>restore --list</code>/verify), et surtout <strong>restauration de test périodique</strong> (mensuelle, sur instance isolée) : une sauvegarde non testée n'existe pas.</p>
+                <p><strong>4. Rétention et stockage (règle 3-2-1) :</strong> <strong>3</strong> copies, <strong>2</strong> supports différents, <strong>1</strong> copie hors site (cloud/objet avec verrouillage d'immutabilité). Rétention type GFS : incrémentielles 14 jours, complètes hebdomadaires 4 semaines, complète mensuelle archivée 12 mois (valeur patrimoniale du SNA). Chiffrement au repos et en transit.</p>
+                <div class="tip">🧠 Point de vigilance : l'incrémentiel forme une <strong>chaîne fragile</strong> (un maillon perdu = restauration impossible au-delà) — d'où la complète hebdomadaire qui borne la chaîne à 6 maillons.</div>
+              `,
               statement: "Proposer une <strong>stratégie de sauvegarde incrémentielle</strong> de la base SNA en expliquant : fréquence et logique sous-jacente ; outils/fonctionnalités du SGBD recommandés ; méthode de vérification d'intégrité ; stratégie de rétention et de stockage." },
-            { id: "q13", label: "Q13", title: "Restauration sélective après suppression (Bulla Regia, oct. 2025)", status: "todo", images: ["fb_photo_016.jpg"],
+            { id: "q13", label: "Q13", title: "Restauration sélective après suppression (Bulla Regia, oct. 2025)", status: "done", images: ["fb_photo_016.jpg"],
+              correction: `
+                <h4>✅ Principe : restaurer dans un bac à sable, extraire seulement les lignes perdues</h4>
+                <p><strong>Il ne faut surtout pas restaurer la production</strong> (complète du 30 septembre + différentielles reviendrait à perdre toutes les transactions des autres sites postérieures). Stratégie :</p>
+                <ol>
+                <li><strong>Identifier l'instant de la suppression</strong> dans les journaux de transactions (horodatage, utilisateur, n° de transaction du DELETE fautif).</li>
+                <li><strong>Restaurer une copie isolée (staging)</strong> : complète du 30 septembre + différentielle du jour de la suppression, puis <strong>rejeu des logs jusqu'à juste avant la transaction fautive</strong> (PITR ciblé). La copie staging contient les participations Bulla Regia d'octobre intactes.</li>
+                <li><strong>Extraire sélectivement</strong> depuis le staging uniquement les lignes perdues — les participations aux visites de <strong>BULLA REGIA entre le 1ᵉʳ et le 31 octobre 2025</strong> :</li>
+                </ol>
+                <pre>INSERT INTO Participation_Visiteur
+SELECT p.*
+FROM staging.Participation_Visiteur p
+JOIN staging.Visite v ON v.id_visite = p.id_visite
+JOIN staging.Site s   ON s.id_site = v.id_site
+WHERE s.nom = 'BULLA REGIA'
+  AND v.date_heure &gt;= '2025-10-01'
+  AND v.date_heure &lt;  '2025-11-01'
+ON CONFLICT DO NOTHING;</pre>
+                <ol start="4">
+                <li><strong>Préserver l'intégrité référentielle :</strong> les visites et visiteurs parents existent toujours en production (seules les participations ont été supprimées) → les FK passent ; si une visite avait été créée après le 30 septembre et manquait, l'insérer d'abord (parents avant enfants), le tout dans <strong>une seule transaction</strong> avec les FK activées.</li>
+                <li><strong>Minimiser la perte des autres sites :</strong> la production n'est jamais écrasée — les transactions des autres sites antérieures <em>et postérieures</em> à la suppression sont intégralement conservées. On ne « répare » que le trou ciblé.</li>
+                <li><strong>Valider :</strong> comparer les comptes (nb de participations Bulla Regia en octobre staging vs production après insertion), contrôle d'intégrité FK, puis lever le gel éventuel.</li>
+                </ol>
+                <div class="tip">🧠 Le rejeu de logs est <strong>séquentiel</strong> : on ne peut pas « sauter » une transaction en production. D'où la méthode PITR-en-staging + extraction ciblée — c'est la réponse attendue.</div>
+              `,
               statement: "Suppression accidentelle de toutes les participations aux visites du site <strong>BULLA REGIA entre le 1ᵉʳ et le 31 octobre 2025</strong>. Avec une sauvegarde complète du 30 septembre, des différentielles quotidiennes et les journaux de transactions intacts, proposer une <strong>stratégie de restauration sélective</strong> minimisant la perte pour les autres sites, en préservant l'intégrité référentielle (Visite, Participation_Visiteur)." },
-            { id: "q14", label: "Q14", title: "JSONB vs NoSQL documents (descriptions multilingues)", status: "todo", images: ["fb_photo_016.jpg"],
+            { id: "q14", label: "Q14", title: "JSONB vs NoSQL documents (descriptions multilingues)", status: "done", images: ["fb_photo_016.jpg"],
+              correction: `
+                <h4>✅ Comparaison sur les 3 critères demandés</h4>
+                <table>
+                <tr><th>Critère</th><th>Table SQL + JSONB (PostgreSQL)</th><th>Collection NoSQL orientée documents (MongoDB)</th></tr>
+                <tr><td><strong>Flexibilité du schéma</strong></td><td>Colonne JSONB libre (champs ajoutés sans migration) <em>mais</em> cœur relationnel typé et contraint (id, site, campagne…) ; schéma JSON validable par CHECK si besoin.</td><td>Schéma totalement libre document par document : ajouts de champs/langues sans migration — mais aucune garantie d'homogénéité, gouvernance laissée aux applications.</td></tr>
+                <tr><td><strong>Indexation multilingue</strong></td><td>Index <strong>GIN</strong> sur tout le JSONB + index d'expression par langue : <code>(descriptions→'fr')</code> en B-tree, recherches <code>@&gt;</code>, <code>jsonb_path_query</code> — indexation fine par langue/métadonnée.</td><td>Index sur champs nommés précis (un index multilingue à créer par langue ou index wildcard <code>$**</code> coûteux) ; les métadonnées hétérogènes sont mal indexables en masse.</td></tr>
+                <tr><td><strong>Requêtes analytiques / cohérence</strong></td><td>Jointures natives avec Site/Campagne/Visite, SQL/BI matures, <strong>ACID complet</strong>, contraintes FK : parfait pour les rapports statistiques du SNA.</td><td>Pipeline d'agrégation puissant mais jointures limitées (<code>$lookup</code>), transactions multi-documents plus lourdes, analytique inter-collections plus faible.</td></tr>
+                </table>
+                <div class="tip">🧠 <strong>Conclusion (hybride recommandée) :</strong> cœur relationnel SQL pour les entités liées (artefact ↔ site ↔ campagne) + colonne <strong>JSONB</strong> pour les descriptions multilingues évolutives. MongoDB ne devient préférable que si les descriptions sont massivement hétérogènes et les jointures rares — ce n'est pas le cas du SNA, très relationnel.</div>
+              `,
               statement: "Comparer une <strong>table SQL avec JSONB</strong> versus une <strong>collection NoSQL orientée documents</strong> pour stocker des descriptions d'artefacts multilingues à métadonnées évolutives : flexibilité du schéma, performances d'indexation multilingue, cohérence des requêtes analytiques." },
-            { id: "q15", label: "Q15", title: "MongoDB : collection sites avec sous-documents", status: "todo", images: ["fb_photo_017.jpg"],
+            { id: "q15", label: "Q15", title: "MongoDB : collection sites avec sous-documents", status: "done", images: ["fb_photo_017.jpg"],
+              correction: `
+                <h4>✅ Modèle (un document par site, artefacts et campagnes en sous-documents)</h4>
+                <pre>{
+  _id: ObjectId("..."),
+  nom: "Bulla Regia", latitude: 36.56, longitude: 8.76,
+  periode_historique: "Romaine", superficie_m2: 250000,
+  statut_protection: "Classé",
+
+  campagnes: [
+    { _id: ObjectId("..."),
+      date_debut: ISODate("2025-03-01"), date_fin: ISODate("2025-06-30"),
+      directeur_sci: "Dr X", budget: 85000, nb_participants: 14,
+      artefact_ids: [ObjectId("..."), ObjectId("...")] }
+  ],
+  artefacts: [
+    { _id: ObjectId("..."),
+      description: { fr: "…", en: "…", ar: "…" },
+      datation_estimee: "IIᵉ siècle", materiau: "Marbre",
+      etat_conservation: "Bon", localisation: "Sur site",
+      campagne_ref: ObjectId("...") }   // lien vers la campagne découvreuse
+  ]
+}</pre>
+                <h4>✅ Atomicité d'une mise à jour de campagne</h4>
+                <p>La campagne est un <strong>sous-document du même document</strong> que le site : toute modification d'une campagne (budget, dates…) est une <strong>écriture sur un seul document</strong>, donc <strong>atomique</strong> en MongoDB (tout-ou-rien sur le document, sans transaction multi-documents) :</p>
+                <pre>db.sites.updateOne(
+  { _id: siteId, "campagnes._id": campagneId },
+  { $set: { "campagnes.$.budget": 92000 } }
+)</pre>
+                <p>De même, enregistrer un nouvel artefact découvert par la campagne = un seul <code>updateOne</code> qui <code>$push</code> le sous-document artefact <em>et</em> son id dans <code>campagne.artefact_ids</code> : les deux écritures touchent le <strong>même document</strong> → atomiques ensemble, jamais d'état intermédiaire incohérent.</p>
+                <div class="tip">🧠 Index utile : <code>campagnes._id</code> et <code>artefacts.campagne_ref</code> (index multi-clés sur sous-documents). Limite à mentionner : document ≤ 16 Mo — pour des sites à l'inventaire énorme, on basculerait les artefacts en collection séparée référencée.</div>
+              `,
               statement: "Dans un SGBD NoSQL orienté documents (MongoDB), <strong>modéliser la collection sites</strong> en intégrant les artefacts et les campagnes de fouilles comme <strong>sous-documents</strong>, tout en garantissant l'<strong>atomicité des mises à jour d'une campagne</strong>." },
           ],
         },
