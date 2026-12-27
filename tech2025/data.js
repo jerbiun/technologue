@@ -348,35 +348,189 @@ semaphore segBD = 1 ;   // segment BD</pre>
           id: "cpu-gpu",
           title: "Exercice 3 : CPU vs GPU",
           questions: [
-            { id: "q08", label: "Q08", title: "Pourquoi les GPUs sacrifient-ils la taille des caches ?", status: "todo", images: ["fb_photo_010.jpg"],
+            { id: "q08", label: "Q08", title: "Pourquoi les GPUs sacrifient-ils la taille des caches ?", status: "done", images: ["fb_photo_010.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <p>C'est un <strong>arbitrage de surface (budget de transistors)</strong> : le GPU consacre l'essentiel de sa puce à des <strong>milliers d'ALU/cœurs</strong> et au débit, pas à nourrir quelques threads séquentiels.</p>
+                <ul>
+                <li><strong>Objectif différent :</strong> le cache géant du CPU sert à masquer la latence pour quelques threads au parcours imprévisible. Le GPU obtient le même effet par le <strong>foisonnement de warps</strong> (Q15) et un accès mémoire à <strong>haute bande passante</strong>, pas par la taille du cache.</li>
+                <li><strong>Coût du cache :</strong> chaque Ko de cache consomme de la surface et de l'énergie qui pourraient être des unités de calcul. Par SM, le L2 partagé est donc petit (tableau 2.3 : 0,075 Mo/SM contre 1 Mo/cœur côté CPU, pas de L3).</li>
+                <li><strong>Réutilisation ailleurs :</strong> les données réutilisées sont logées dans les <strong>registres</strong> (énormes par SM : 256 Ko) et la <strong>mémoire partagée</strong> explicite, programmée par l'utilisateur — pas dans un cache transparent géant.</li>
+                </ul>
+                <div class="tip">🧠 Formule à retenir : <strong>CPU = latence (cache), GPU = débit (parallélisme + bande passante + registres).</strong></div>
+              `,
               statement: "D'après le tableau comparatif CPU/GPU (cœurs, horloge, cache, unité de contrôle, UALs, interface mémoire, threads) : <strong>pourquoi les GPUs sacrifient-ils la taille des caches ?</strong>" },
-            { id: "q09", label: "Q09", title: "Trois types de tâches où CPU et GPU excellent", status: "todo", images: ["fb_photo_010.jpg"],
+            { id: "q09", label: "Q09", title: "Trois types de tâches où CPU et GPU excellent", status: "done", images: ["fb_photo_010.jpg"],
+              correction: `
+                <h4>✅ Réponse (3 + 3 exemples)</h4>
+                <table>
+                <tr><th>CPU excellent pour…</th><th>GPU excellent pour…</th></tr>
+                <tr><td><strong>1. Codes séquentiels / riche en contrôles :</strong> système d'exploitation, logique métier, branchements et dépendances imprévisibles (prédiction de branchement, exécution hors séquence).</td><td><strong>1. Calculs réguliers massivement parallèles :</strong> algèbre linéaire, deep learning (entraînement de réseaux de neurones), simulations scientifiques (CFD, dynamique des fluides).</td></tr>
+                <tr><td><strong>2. Faible parallélisme disponible :</strong> chaînes de dépendances courtes à optimiser une par une, traitements à <strong>faible latence</strong> sur données irrégulières (pointeurs, graphes).</td><td><strong>2. Même instruction sur des millions de données :</strong> traitement d'image/vidéo, rendu 3D, cryptage, addition/traitement vectoriel (modèle SIMT).</td></tr>
+                <tr><td><strong>3. Petit volume, accès aléatoires :</strong> bases de données transactionnelles, prétraitement, code d'orchestration (c'est le CPU qui <em>lance</em> les kernels GPU).</td><td><strong>3. Gros flux de données réguliers :</strong> calcul haute performance (HPC), big data vectoriel — là où la bande passante compte plus que la latence.</td></tr>
+                </table>
+                <div class="tip">🧠 Critère de choix : <strong>beaucoup de données + calcul uniforme → GPU</strong> ; <strong>logique complexe + latence critique → CPU</strong>. Les deux sont complémentaires (hôte CPU + accélérateur GPU).</div>
+              `,
               statement: "<strong>Donner trois (3) types de tâches où CPU et GPU excellent respectivement.</strong>" },
-            { id: "q10", label: "Q10", title: "Pourquoi la fréquence d'horloge GPU est-elle plus basse ?", status: "todo", images: ["fb_photo_010.jpg"],
+            { id: "q10", label: "Q10", title: "Pourquoi la fréquence d'horloge GPU est-elle plus basse ?", status: "done", images: ["fb_photo_010.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <p>Parce que le GPU ne cherche pas la vitesse d'<strong>un</strong> thread, mais le <strong>débit total</strong> sous une enveloppe thermique limitée :</p>
+                <ul>
+                <li><strong>Puissance = nombre d'unités actives × fréquence :</strong> des milliers de cœurs fonctionnent <em>simultanément</em>. Monter la fréquence de 1,5 à 4 GHz multiplierait la consommation (qui croît vite avec la fréquence et la tension) au-delà du TDP refroidissable de la puce.</li>
+                <li><strong>Compensation par la quantité :</strong> débit ≈ cœurs × fréquence × instructions/cycle. Le GPU perd sur la fréquence (1–2 GHz contre 3–5 GHz) mais gagne largement sur le nombre de cœurs (milliers contre des dizaines).</li>
+                <li><strong>Unités simples et pipelines courts :</strong> moins de logique de contrôle par unité → moins de retards critiques à compenser par une horloge élevée ; l'efficacité énergétique prime.</li>
+                </ul>
+                <div class="tip">🧠 Analogie : le CPU = quelques coureurs très rapides ; le GPU = une armée de marcheurs. Sur une tâche parallélisable, l'armée gagne malgré sa faible vitesse individuelle.</div>
+              `,
               statement: "<strong>Pourquoi la fréquence d'horloge d'un GPU est-elle plus basse</strong> que celle d'un CPU (1–2 GHz contre 3–5 GHz) ?" },
-            { id: "q11", label: "Q11", title: "Compromis architecturaux : polyvalence CPU vs spécialisation GPU", status: "todo", images: ["fb_photo_011.jpg"],
+            { id: "q11", label: "Q11", title: "Compromis architecturaux : polyvalence CPU vs spécialisation GPU", status: "done", images: ["fb_photo_011.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <p>La surface d'une puce est un budget fixe : <strong>chaque transistor va soit à la complexité de contrôle, soit au nombre d'unités de calcul</strong>.</p>
+                <table>
+                <tr><th>Compromis CPU (polyvalence)</th><th>Compromis GPU (spécialisation)</th></tr>
+                <tr><td>Peu de cœurs <strong>complexes</strong> : prédiction de branchement, exécution hors séquence, gros caches privés, unité de contrôle sophistiquée → excellent sur <em>tout</em> type de code, y compris séquentiel et irrégulier.</td><td>Des milliers d'unités <strong>simples</strong> : contrôle simplifié et partagé par warp (SIMT), pas de prédiction coûteuse par thread → excellent uniquement sur les calculs réguliers et parallélisables.</td></tr>
+                <tr><td>Le prix : peu de cœurs, fréquence élevée, coût/transistor de contrôle élevé → mauvais débit par watt sur le traitement de millions de données uniformes.</td><td>Le prix : divergences de branchement coûteuses, modèle de programmation contraignant (grilles/blocs/threads), dépendances hôte–GPU → mauvais sur le code séquentiel.</td></tr>
+                </table>
+                <div class="tip">🧠 <strong>Polyvalence = investir dans le contrôle ; spécialisation = investir dans le calcul.</strong> C'est le même arbitrage surface/puissance qui explique caches, fréquences et coûts de threads des Q08, Q10, Q20–Q21.</div>
+              `,
               statement: "<strong>Quels compromis architecturaux expliquent la différence entre la polyvalence des CPUs et la spécialisation des GPUs ?</strong>" },
-            { id: "q12", label: "Q12", title: "Différences CPU/GPU et optimisation du cloud computing", status: "todo", images: ["fb_photo_011.jpg"],
+            { id: "q12", label: "Q12", title: "Différences CPU/GPU et optimisation du cloud computing", status: "done", images: ["fb_photo_011.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <p>Dans le cloud, on <strong>loue</strong> la puissance à l'heure — et une instance GPU coûte beaucoup plus cher qu'une instance CPU. Mal affecter une charge = payer cher pour rien, ou pire, accélérer... au ralenti :</p>
+                <ul>
+                <li><strong>Choisir le bon type d'instance par charge :</strong> entraînement IA / calcul scientifique → GPU ; service web, base de données, logique métier → CPU. Comprendre latence vs débit, parallélisme et localité mémoire permet ce placement.</li>
+                <li><strong>Éviter les gaspillages :</strong> GPU qui attend des données (transferts hôte–GPU non maîtrisés, Q17), instances surdimensionnées laissées tourner, kernels mal adaptés (accès non coalescés, Q14).</li>
+                <li><strong>Pipeline hétérogène optimal :</strong> prétraitement et orchestration sur CPU, calculs parallèles sur GPU, données résidentes sur le GPU entre les étapes — chaque étage là où il est le plus efficace.</li>
+                <li><strong>Coût énergétique et scalabilité :</strong> le débit/watt du GPU ne se justifie que si la charge s'y prête ; sinon le CPU (ou des instances CPU en nombre) est moins cher à résultat égal.</li>
+                </ul>
+                <div class="tip">🧠 En résumé : les différences CPU/GPU (cœurs, caches, latence/bande passante, threads) sont la <strong>grille de lecture</strong> pour décider <em>où</em> exécuter chaque étape d'un workflow cloud — c'est le cœur de l'optimisation des coûts et des délais.</div>
+              `,
               statement: "<strong>Pourquoi la compréhension des différences CPU/GPU est-elle cruciale pour optimiser les flux de travail dans le cloud computing ?</strong>" },
-            { id: "q13", label: "Q13", title: "Latence faible (CPU) vs bande passante globale faible", status: "todo", images: ["fb_photo_012.jpg"],
+            { id: "q13", label: "Q13", title: "Latence faible (CPU) vs bande passante globale faible", status: "done", images: ["fb_photo_012.jpg"],
+              correction: `
+                <h4>✅ Réponse (d'après le tableau 2.4)</h4>
+                <p>Chiffres du sujet : latence L1 = <strong>4 cycles (CPU)</strong> contre 28 (GPU) ; bande passante mémoire globale = 1,9–2,5 B/cycle par cœur (CPU) contre <strong>7,4 B/cycle par SM (GPU)</strong>. Les deux architectures optimisent des métriques opposées :</p>
+                <ul>
+                <li><strong>CPU optimisé pour la latence :</strong> peu de cœurs, chacun avec des caches <strong>privés et proches</strong> (L1/L2 dédiés, gros L3 par cœur), interface mémoire conçue pour répondre <em>vite</em> à un thread séquentiel qui attend sa donnée avant l'instruction suivante.</li>
+                <li><strong>GPU optimisé pour la bande passante :</strong> des centaines de SM/ALU tirent simultanément sur une mémoire globale à <strong>bus très large</strong> (bande passante agrégée énorme) ; la latence de chaque accès est élevée, mais le <em>volume</em> livré par cycle est maximal.</li>
+                <li><strong>Pourquoi la bande passante par cœur du CPU est faible :</strong> ses quelques contrôleurs mémoire/DRAM sont dimensionnés pour la latence ; la bande passante totale est partagée entre les cœurs, alors que le GPU la multiplie par le nombre d'unités en vol.</li>
+                </ul>
+                <div class="tip">🧠 <strong>Latence ≠ bande passante :</strong> le CPU répond vite à <em>une</em> demande ; le GPU sert <em>énormément</em> de demandes à la fois, chacune plus lente. D'où les tableaux 2.3/2.4 presque inversés entre les deux colonnes.</div>
+              `,
               statement: "D'après le tableau 2.4 (latence et bande passante par SM/cœur) : <strong>expliquer pourquoi le CPU affiche une latence plus faible dans les caches proches du cœur mais une bande passante plus faible à la mémoire globale que le GPU.</strong>" },
-            { id: "q14", label: "Q14", title: "Accès mémoire aléatoires sans localité : CPU ou GPU souffre le plus ?", status: "todo", images: ["fb_photo_012.jpg"],
+            { id: "q14", label: "Q14", title: "Accès mémoire aléatoires sans localité : CPU ou GPU souffre le plus ?", status: "done", images: ["fb_photo_012.jpg"],
+              correction: `
+                <h4>✅ Réponse : le GPU (de loin)</h4>
+                <ul>
+                <li><strong>Pas de localité = pas de hit cache :</strong> chaque accès aléatoire rate le L1/L2 et part vers la mémoire globale (latence GPU 220–350 cycles, tableau 2.4). Le CPU amortit avec ses <strong>gros caches privés L1/L2/L3</strong> (2.3) qui capturent une partie du hasard.</li>
+                <li><strong>Coalescence détruite :</strong> les 32 threads d'un warp doivent accéder à des adresses <em>contiguës</em> pour fusionner en une transaction. En accès aléatoire, un warp génère jusqu'à 32 transactions séparées → bande passante gaspillée (on charge des lignes entières pour quelques octets utiles).</li>
+                <li><strong>Masquage insuffisant :</strong> le truc du GPU (changer de warp, Q15) suppose un flux continu d'accès ; ici <em>tous</em> les warps attendent la mémoire en même temps → les unités de calcul tournent au ralenti.</li>
+                <li>Le CPU souffre aussi (misses, faible bande passante par cœur), mais sa conception <strong>latence d'abord</strong> + caches généreux + préchargement matériel limite la casse.</li>
+                </ul>
+                <div class="tip">🧠 Règle de grammaire GPU : <strong>accès réguliers et coalescés ou rien</strong> — c'est pour cela que les tris, graphes et accès aléatoires restent souvent sur CPU.</div>
+              `,
               statement: "Algorithme avec de nombreux accès mémoire aléatoires, faible localité spatiale et temporelle : <strong>quelle architecture — CPU ou GPU — risque le plus d'en souffrir, et pourquoi ?</strong>" },
-            { id: "q15", label: "Q15", title: "Pourquoi la latence globale élevée du GPU n'est pas forcément critique", status: "todo", images: ["fb_photo_012.jpg"],
+            { id: "q15", label: "Q15", title: "Pourquoi la latence globale élevée du GPU n'est pas forcément critique", status: "done", images: ["fb_photo_012.jpg"],
+              correction: `
+                <h4>✅ Réponse : elle est masquée par le parallélisme</h4>
+                <ul>
+                <li><strong>Beaucoup de warps prêts :</strong> pendant qu'un warp attend sa donnée en mémoire globale (220–350 cycles), l'ordonnanceur matériel du SM exécute <em>un autre warp</em> déjà prêt. Le temps d'attente est rempli par du calcul utile ailleurs.</li>
+                <li><strong>Changement de warp quasi gratuit :</strong> le contexte du warp (registres) est déjà sur la puce (Q22) — basculer ne coûte pratiquement rien, contrairement à un thread CPU qui stallerait son pipeline.</li>
+                <li><strong>Le débit plutôt que la latence individuelle :</strong> ce qui compte pour un kernel, c'est le nombre d'opérations terminées par seconde. Avec suffisamment de threads (occupation) et des accès coalescés, la bande passante atteinte sature avant que la latence ne devienne le goulot.</li>
+                </ul>
+                <div class="tip">🧠 Condition de validité : il faut <strong>suffisamment de parallélisme</strong>. Un kernel à 1 seul thread sur GPU subirait la pleine latence, sans aucun masquage — d'où l'importance de l'occupation (occupancy) en programmation GPU.</div>
+              `,
               statement: "<strong>Expliquer pourquoi la latence élevée de la mémoire globale du GPU n'est pas forcément un problème critique.</strong>" },
-            { id: "q16", label: "Q16", title: "Conséquences du passage obligatoire par le cache L2 (GPU)", status: "todo", images: ["fb_photo_012.jpg"],
+            { id: "q16", label: "Q16", title: "Conséquences du passage obligatoire par le cache L2 (GPU)", status: "done", images: ["fb_photo_012.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <p>Sur GPU, le L1 est <strong>privé par SM et non cohérent</strong> entre SM : les accès à la mémoire globale <strong>passent donc obligatoirement par le L2 partagé</strong>, seul niveau cohérent de la hiérarchie (tableau 2.4 : L2 partagé = 193 cycles, 17,6 B/cycle par SM).</p>
+                <ul>
+                <li><strong>Coût en latence :</strong> même un hit de « premier niveau » coûte une latence L2 (~193 cycles) contre 14 cycles pour le L2 <em>privé</em> du CPU. Toute réutilisation fréquente doit donc être organisée ailleurs : <strong>registres</strong> et <strong>mémoire partagée</strong> du bloc.</li>
+                <li><strong>Point d'étranglement potentiel :</strong> tous les SM convergent sur le même L2 → contention et bande passante par SM bien inférieure au L1 (17,6 contre 128 B/cycle). Les kernels doivent viser des accès coalescés et une bonne localité L2.</li>
+                <li><strong>Bénéfice attendu :</strong> le L2 partagé assure la <strong>cohérence</strong> des données vues par tous les SM et sert de filet pour les réutilisations <em>entre</em> blocs — un rôle que le L1 privé ne peut pas jouer.</li>
+                </ul>
+                <div class="tip">🧠 Conséquence pratique pour le programmeur : <strong>ne compte pas sur le cache transparent</strong> comme sur CPU ; la hiérarchie de réutilisation se pilote explicitement (registre → mémoire partagée → L2).</div>
+              `,
               statement: "<strong>Analyser les conséquences du passage obligatoire par le cache L2 pour le GPU.</strong>" },
-            { id: "q17", label: "Q17", title: "Risques si les transferts hôte–GPU ne sont pas maîtrisés", status: "todo", images: ["fb_photo_012.jpg"],
+            { id: "q17", label: "Q17", title: "Risques si les transferts hôte–GPU ne sont pas maîtrisés", status: "done", images: ["fb_photo_012.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <ul>
+                <li><strong>Le transfert domine le calcul :</strong> la liaison hôte–GPU (PCIe) est bien plus lente que la mémoire interne du GPU. Si chaque kernel exige d'envoyer/recevoir ses données, le temps de copie écrase le gain de calcul — le GPU peut devenir <em>plus lent</em> que le CPU seul.</li>
+                <li><strong>GPU en attente :</strong> copies synchrones = le GPU attend les données, puis le CPU attend le résultat : les deux ressources sont alternativement inactives (pipeline cassé, pas de recouvrement copie/calcul).</li>
+                <li><strong>Petits transferts répétés :</strong> chaque transfert (surtout en mémoire pageable) ajoute un surcoût fixe ; mille petits envois coûtent bien plus qu'un seul gros bloc.</li>
+                </ul>
+                <h4>🛠️ Parade (à citer si le temps le permet)</h4>
+                <ul>
+                <li><strong>Garder les données résidentes</strong> sur le GPU entre les kernels ; ne transférer que les entrées/sorties finales.</li>
+                <li><strong>Regrouper</strong> les transferts (gros blocs), utiliser la <strong>mémoire pinned (épinglée)</strong> et des <strong>copies asynchrones par streams</strong> pour recouvrir copie et calcul.</li>
+                </ul>
+                <div class="tip">🧠 Règle d'or des workflows accélérés : <strong>le calcul doit être sur le GPU, les données aussi</strong> — la frontière hôte–GPU se traverse le moins souvent possible.</div>
+              `,
               statement: "<strong>Quels risques de dégradation de performances surviennent si les transferts hôte–GPU ne sont pas maîtrisés ?</strong>" },
-            { id: "q18", label: "Q18", title: "Parallélisme massif, SIMT et boucle d'addition vectorielle", status: "todo", images: ["fb_photo_012.jpg", "fb_photo_013.jpg"],
+            { id: "q18", label: "Q18", title: "Parallélisme massif, SIMT et boucle d'addition vectorielle", status: "done", images: ["fb_photo_012.jpg", "fb_photo_013.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <p>Sur CPU, l'addition vectorielle <code>c[i] = a[i] + b[i]</code> est une <strong>boucle séquentielle</strong> : un cœur visite les indices <code>0, 1, 2…</code> l'un après l'autre. Sur GPU, le modèle est renversé :</p>
+                <ul>
+                <li><strong>Un thread par élément :</strong> le <em>kernel</em> est écrit pour <strong>un seul élément</strong> ; l'indice <code>i</code> n'est pas produit par une boucle mais calculé par chaque thread (<code>blockIdx, threadIdx</code> → identifiant global unique).</li>
+                <li><strong>Le parallélisme remplace l'itération :</strong> lancer 1 million de threads, c'est exécuter le corps <em>une fois par thread</em>, simultanément par warps. La « boucle » devient spatiale (dans l'espace des threads) au lieu de temporelle.</li>
+                <li>Il n'y a donc <strong>rien à séquentialiser</strong> : les éléments sont indépendants, aucun ordre d'exécution n'est nécessaire entre eux.</li>
+                </ul>
+                <div class="tip">🧠 On ne supprime pas la boucle par magie : on la <strong>déplie dans le matériel</strong> (des milliers d'unités exécutent l'itération suivante pendant que les précédentes se terminent). Une boucle <em>dans</em> le kernel reste possible (ex. grid-stride loop), mais chaque thread n'y traite qu'une fraction des données.</div>
+              `,
               statement: "Le modèle d'exécution des GPU est basé sur le <strong>parallélisme massif</strong> : chaque élément d'un calcul parallèle (ex. une addition vectorielle) est assigné à un thread distinct (SIMT, warps de 32 threads). <strong>Pourquoi la boucle séquentielle d'addition vectorielle n'existe-t-elle pas sur GPU ?</strong>" },
-            { id: "q19", label: "Q19", title: "Le modèle SIMT assimilé à un « SIMD géant »", status: "todo", images: ["fb_photo_013.jpg"],
+            { id: "q19", label: "Q19", title: "Le modèle SIMT assimilé à un « SIMD géant »", status: "done", images: ["fb_photo_013.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <ul>
+                <li><strong>SIMD :</strong> <em>Single Instruction, Multiple Data</em> — une même instruction appliquée simultanément à plusieurs données (les « voies » d'un registre vectoriel).</li>
+                <li><strong>SIMT :</strong> <em>Single Instruction, Multiple Threads</em> — un <strong>warp de 32 threads</strong> exécute la <strong>même instruction au même cycle</strong>, chacun sur sa propre donnée, son propre registre et sa propre adresse. C'est exactement le schéma SIMD, mais porté à l'échelle du warp…</li>
+                <li><strong>…puis du GPU entier :</strong> des centaines de SM exécutant chacun plusieurs warps → la « largeur vectorielle » effective atteint des milliers de voies de calcul : un <strong>SIMD géant</strong>.</li>
+                </ul>
+                <div class="tip">🧠 La différence avec le SIMD classique : chaque thread a son <strong>identifiant et ses registres indépendants</strong>, et les warps peuvent diverger sur un branchement (les chemins divergents sont alors sérialisés dans le warp) — d'où une flexibilité logicielle supérieure au SIMD pur, pour un principe d'exécution identique.</div>
+              `,
               statement: "Le modèle d'exécution GPU repose sur le parallélisme massif (SIMT, warps de 32 threads). <strong>Pourquoi le modèle SIMT d'un GPU peut-il être assimilé à un SIMD géant ?</strong> (Et pourquoi la boucle séquentielle d'addition vectorielle n'existe-t-elle pas sur GPU ?)" },
-            { id: "q20", label: "Q20", title: "Création/planification des threads GPU peu coûteuse", status: "todo", images: ["fb_photo_013.jpg"],
+            { id: "q20", label: "Q20", title: "Création/planification des threads GPU peu coûteuse", status: "done", images: ["fb_photo_013.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <ul>
+                <li><strong>Création matérielle :</strong> lancer un kernel crée des <em>milliers/millions</em> de threads par simple génération d'identifiants (compteurs de blocs/threads) — aucun appel système, aucune allocation de pile par thread comme pour un thread OS.</li>
+                <li><strong>Ordonnancement matériel :</strong> chaque SM choisit <em>chaque cycle</em> un warp prêt à exécuter ; la sélection est faite par le matériel, pas par un ordonnanceur logiciel du système d'exploitation.</li>
+                <li><strong>Commute quasi gratuite :</strong> tous les contextes (registres) des warps sont <strong>résidents dans le fichier de registres</strong> (Q22) : changer de warp = changer de compteur d'instructions, sans sauvegarder/restaurer de contexte en mémoire.</li>
+                </ul>
+                <div class="tip">🧠 Résultat : on peut lancer des millions de threads « presque gratuitement » — c'est ce qui rend viable le masquage de latence de Q15.</div>
+              `,
               statement: "<strong>Qu'est-ce qui rend la création et la planification de threads GPU très peu coûteuses ?</strong>" },
-            { id: "q21", label: "Q21", title: "Thread GPU vs thread POSIX : des coûts différents", status: "todo", images: ["fb_photo_013.jpg"],
+            { id: "q21", label: "Q21", title: "Thread GPU vs thread POSIX : des coûts différents", status: "done", images: ["fb_photo_013.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <table>
+                <tr><th>Aspect</th><th>Thread POSIX (CPU)</th><th>Thread GPU</th></tr>
+                <tr><td><strong>Création</strong></td><td>Appel système (<code>pthread_create</code>) géré par l'OS</td><td>Matérielle, par lancement de kernel (identifiants)</td></tr>
+                <tr><td><strong>Contexte</strong></td><td>Pile complète (Mo virtuels), registres à sauver/restaurer</td><td>Registres résidents sur la puce, pas de pile profonde propre</td></tr>
+                <tr><td><strong>Ordonnancement</strong></td><td>Logiciel (OS), quantum de quelques ms, commutation coûteuse</td><td>Matériel, à chaque cycle, commutation quasi gratuite</td></tr>
+                <tr><td><strong>Nombre simultané</strong></td><td>Des dizaines/centaines de threads actifs</td><td>Des milliers/millions de threads (par warps)</td></tr>
+                <tr><td><strong>Blocage</strong></td><td>Peut bloquer sur E/S, verrous, appels système</td><td>Ne bloque jamais l'OS : en attente mémoire, un <em>autre warp</em> prend le relais</td></tr>
+                </table>
+                <div class="tip">🧠 Le thread GPU n'est pas un « petit thread POSIX » : c'est une <strong>voie d'exécution matérielle éphémère</strong>, sans existence OS propre — d'où un coût de création/planification négligeable, mais aussi l'impossibilité d'y faire des E/S ou des appels système.</div>
+              `,
               statement: "<strong>Expliquer pourquoi un thread GPU n'a pas le même coût qu'un thread POSIX.</strong>" },
-            { id: "q22", label: "Q22", title: "Importance du rôle des registres (threads GPU)", status: "todo", images: ["fb_photo_013.jpg"],
+            { id: "q22", label: "Q22", title: "Importance du rôle des registres (threads GPU)", status: "done", images: ["fb_photo_013.jpg"],
+              correction: `
+                <h4>✅ Réponse</h4>
+                <p>Les registres sont le <strong>support même de l'exécution GPU</strong> : le contexte d'un thread = ses registres + son compteur d'instructions, et ils vivent en permanence dans le <strong>fichier de registres du SM</strong> (256 Ko par SM sur le V100 du tableau 2.3, contre 10,5 Ko par cœur CPU — environ 25× plus).</p>
+                <ul>
+                <li><strong>Commute instantanée :</strong> tant de warps peuvent être « en vol » parce que leur contexte n'a jamais besoin d'être sauvegardé en mémoire : basculer prend un cycle.</li>
+                <li><strong>Masquage de latence (Q15) :</strong> quand un warp attend la mémoire, ses registres sont déjà là pour reprendre dès l'arrivée de la donnée, et un autre warp calcule entre-temps.</li>
+                <li><strong>Ressource limitante (occupation) :</strong> le fichier de registres est partagé entre tous les warps résidents du SM. Plus un kernel utilise de registres par thread, moins il peut garder de threads actifs simultanément ; en dépassant le budget → <em>spill</em> vers la mémoire locale, très coûteux. D'où l'attention portée au nombre de registres par thread en optimisation GPU.</li>
+                </ul>
+                <div class="tip">🧠 Formule à retenir : sur GPU, <strong>les registres sont la mémoire de travail des threads</strong> — leur abondance rend la commutation gratuite et la latence invisible, mais leur nombre par thread plafonne le parallélisme réellement actif.</div>
+              `,
               statement: "<strong>Quelle est l'importance du rôle des registres dans l'exécution des threads GPU ?</strong>" },
           ],
         },
