@@ -1,0 +1,318 @@
+/* ============================================================
+   Tech2025 — Données du dashboard de correction
+   Pour ajouter une correction : passer la question en status:"done"
+   et remplir le champ correction (HTML) — le menu, la progression
+   et la navigation Précédent/Suivant se mettent à jour tout seuls.
+   ============================================================ */
+const TECH2025 = {
+  exam: {
+    title: "Concours des Technologues — 22-23 décembre 2025",
+    subtitle: "Épreuve écrite · Sciences et Techniques Informatiques · 6 heures · 100 points",
+  },
+  parts: [
+    /* ================= I. ALGORITHMIQUE ================= */
+    {
+      id: "algo",
+      num: "I",
+      title: "Algorithmique",
+      theme: "Le problème des N-Reines (backtracking)",
+      points: 24,
+      exercises: [
+        {
+          id: "n-reines",
+          title: "Problème des N-Reines",
+          questions: [
+            {
+              id: "q01",
+              label: "Q01",
+              title: "Qu'est-ce que le backtracking ?",
+              status: "done",
+              images: ["fb_photo_002.jpg"],
+              statement:
+                "Partie 1 — Compréhension et modélisation. <strong>Q01 — Qu'est-ce que le backtracking ?</strong> (Contexte : implémenter un algorithme récursif basé sur le backtracking pour placer N reines sur un échiquier N×N, une seule reine par ligne, sans conflit ligne/colonne/diagonale.)",
+              correction: `
+                <h4>✅ Réponse à recopier le jour de l'examen</h4>
+                <blockquote>Le <strong>backtracking</strong> (« retour en arrière ») est une méthode de <strong>recherche exhaustive intelligente</strong> qui construit la solution <strong>étape par étape</strong>. À chaque étape, on essaie un candidat ; s'il respecte les contraintes avec les choix déjà faits, on avance (souvent par <strong>récursivité</strong>) ; sinon, on <strong>annule le dernier choix</strong> et on essaie le candidat suivant. Si toutes les possibilités d'une étape sont épuisées (impasse), on <strong>remonte à l'étape précédente</strong> pour y changer le choix, jusqu'à trouver une solution complète ou prouver qu'il n'en existe aucune.</blockquote>
+                <h4>Application aux N-Reines</h4>
+                <ol>
+                  <li><strong>Construire progressivement :</strong> placer les reines ligne par ligne (ligne 1, puis 2, …).</li>
+                  <li><strong>Essayer :</strong> pour la ligne courante, tester chaque colonne de 1 à N.</li>
+                  <li><strong>Vérifier :</strong> la case <code>(row, col)</code> ne doit pas être en conflit avec les reines déjà placées : même colonne ou même diagonale — c'est le rôle de <code>Safe(row, col)</code> (Q04).</li>
+                  <li><strong>Avancer si valide :</strong> placer la reine et passer récursivement à la ligne suivante.</li>
+                  <li><strong>Revenir en arrière si impasse :</strong> retirer la reine de la ligne précédente et essayer sa colonne suivante.</li>
+                  <li><strong>Terminer :</strong> N lignes remplies → solution. Tout l'arbre épuisé → pas de solution pour ce N.</li>
+                </ol>
+                <div class="tip">🧠 <strong>Mots-clés attendus :</strong> essai → vérification → retour en arrière (annulation). Le backtracking « élague » : dès qu'un choix partiel viole une contrainte, on abandonne toute la branche sans la développer.</div>
+              `,
+            },
+            {
+              id: "q02",
+              label: "Q02",
+              title: "Compléter les échiquiers : N = 3, N = 4, N = 6",
+              status: "done",
+              images: ["fb_photo_002.jpg", "fb_photo_003.jpg"],
+              statement:
+                "Pour <strong>N = 3, N = 4 et N = 6</strong>, proposer une configuration valide en plaçant les reines « Q » dans les grilles fournies. <strong>NB :</strong> en cas d'absence de configuration valide pour un N donné, le mentionner explicitement.",
+              correction: `
+                <h4>Méthode de vérification (toujours l'utiliser)</h4>
+                <p>Une configuration « une reine par ligne » est valide si et seulement si : (1) les <strong>colonnes</strong> sont toutes différentes ; (2) les valeurs <code>ligne − colonne</code> sont toutes différentes (diagonales principales) ; (3) les valeurs <code>ligne + colonne</code> sont toutes différentes (diagonales secondaires).</p>
+                <h4>1) N = 3 → ❌ aucune configuration valide</h4>
+                <p><strong>Justification par cas (reine de la ligne 2) :</strong> en colonne 2 (centre), toutes les cases des lignes 1 et 3 sont en diagonale avec elle. En colonne 1 (ou 3, symétrique), les colonnes restantes 2 et 3 forcent un conflit diagonal dans les deux ordres possibles.</p>
+                <blockquote>➡️ <strong>« Pour N = 3, il n'existe aucune configuration valide. »</strong> (En général : solution seulement pour N = 1 et N ≥ 4.)</blockquote>
+                <h4>2) N = 4 → ✅ board = [2, 4, 1, 3]</h4>
+                <table class="chess"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+                <tr><th>1</th><td class="dark"></td><td class="q">♛</td><td class="dark"></td><td></td></tr>
+                <tr><th>2</th><td></td><td class="dark"></td><td></td><td class="q dark">♛</td></tr>
+                <tr><th>3</th><td class="q">♛</td><td class="dark"></td><td class="dark"></td><td></td></tr>
+                <tr><th>4</th><td class="dark"></td><td></td><td class="q">♛</td><td class="dark"></td></tr></table>
+                <p>Vérification : colonnes 2,4,1,3 · <code>r−c</code> : −1,−2,2,1 · <code>r+c</code> : 3,6,4,7 — tout est distinct ✅</p>
+                <h4>3) N = 6 → ✅ board = [2, 4, 6, 1, 3, 5]</h4>
+                <table class="chess"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+                <tr><th>1</th><td class="dark"></td><td class="q">♛</td><td class="dark"></td><td></td><td class="dark"></td><td></td></tr>
+                <tr><th>2</th><td></td><td class="dark"></td><td></td><td class="q dark">♛</td><td></td><td class="dark"></td></tr>
+                <tr><th>3</th><td class="dark"></td><td></td><td class="dark"></td><td></td><td class="dark"></td><td class="q">♛</td></tr>
+                <tr><th>4</th><td class="q">♛</td><td class="dark"></td><td></td><td class="dark"></td><td></td><td class="dark"></td></tr>
+                <tr><th>5</th><td class="dark"></td><td></td><td class="q">♛</td><td class="dark"></td><td></td><td class="dark"></td></tr>
+                <tr><th>6</th><td></td><td class="dark"></td><td></td><td class="dark"></td><td class="q">♛</td><td></td></tr></table>
+                <p>Vérification : colonnes 2,4,6,1,3,5 · <code>r−c</code> : −1,−2,−3,3,2,1 · <code>r+c</code> : 3,6,9,5,8,11 — tout est distinct ✅</p>
+                <div class="tip">📝 <strong>À retenir :</strong> <code>board[i]</code> = colonne de la reine sur la ligne <code>i</code>. C'est la représentation imposée dès la Partie 2 (Q04–Q05).</div>
+              `,
+            },
+            { id: "q03", label: "Q03", title: "Condition de diagonale : formule unique avec abs()", status: "todo", images: ["fb_photo_003.jpg"],
+              statement: "Deux cases (r₁,c₁) et (r₂,c₂) partagent une diagonale principale si (r1−c1) = (r2−c2), une diagonale secondaire si (r1+c1) = (r2+c2). <strong>Déduire une formule unique</strong> permettant de vérifier si deux cases données sont sur la même diagonale (principale ou secondaire). NB : la valeur absolue est notée abs(x)." },
+            { id: "q04", label: "Q04", title: "Fonction Safe(row, col)", status: "todo", images: ["fb_photo_004.jpg"],
+              statement: "Les reines sont déjà placées sur les lignes 1 à row−1, représentées par board (board[i] = colonne de la reine sur la ligne i). <strong>Écrire la fonction Safe(row, col)</strong> qui détermine si l'on peut placer une reine en (row, col) sans conflit. NB : utiliser impérativement les variables/structures définies ci-dessus (N, board, row, col numérotés de 1 à N)." },
+            { id: "q05", label: "Q05", title: "Fonction SolveNQueens(row) + annulation du backtracking", status: "todo", images: ["fb_photo_004.jpg"],
+              statement: "a) Écrire une fonction <strong>récursive</strong> SolveNQueens(row) qui essaie de placer une reine sur la ligne row, explore toutes les colonnes, utilise le backtracking si nécessaire et affiche des messages de suivi de l'exploration. Variables : N, board, row, col (1 à N). b) Quelle instruction correspond au concept <strong>d'annulation du backtracking</strong> ?" },
+            { id: "q06", label: "Q06", title: "Complexité spatiale de l'algorithme", status: "todo", images: ["fb_photo_004.jpg", "fb_photo_005.jpg"],
+              statement: "Partie 3 — Étude de complexité. <strong>Déterminer la complexité spatiale</strong> (mémoire utilisée) en évaluant séparément : tableau board ; pile d'appels récursifs ; variables locales (row, col, i…) ; appels à Safe ; mémoire totale. (Remplir le tableau du sujet.)" },
+            { id: "q07", label: "Q07", title: "Complexité temporelle dans le pire des cas", status: "todo", images: ["fb_photo_005.jpg"],
+              statement: "<strong>Déterminer la complexité temporelle dans le pire des cas</strong> : nombre maximal de configurations explorées ; coût de Safe(row, col) ; coût de SolveNQueens(row) ; complexité globale. (Remplir le tableau du sujet.)" },
+            { id: "q08", label: "Q08", title: "Optimisation : réduire la complexité temporelle", status: "todo", images: ["fb_photo_005.jpg"],
+              statement: "Dans la version actuelle, la complexité temporelle a un coût élevé. <strong>Proposer une solution pour réduire cette complexité.</strong>" },
+            { id: "q09", label: "Q09", title: "Algorithme réparti pour compter les solutions", status: "todo", images: ["fb_photo_006.jpg"],
+              statement: "Partie 4 — Résolution répartie du nombre de solutions des N-Reines : diviser l'espace de recherche en sous-espaces indépendants valides, attribuer chaque sous-problème à un worker, résoudre localement, combiner les résultats. <strong>Q09 — Quel algorithme réparti permet de résoudre ce problème ?</strong>" },
+            { id: "q10", label: "Q10", title: "Composants du système réparti (tableau Coordonnateur / Worker / Agrégation)", status: "todo", images: ["fb_photo_006.jpg"],
+              statement: "Compléter le tableau des composants (coordonnateur, worker/unité de calcul, agrégation finale) : nom dans l'algorithme de Q09, usage de Safe() (oui/non), usage de SolveNQueens() (oui/non, sachant qu'elle retourne le nombre de solutions), autres fonctions utilisées." },
+          ],
+        },
+      ],
+    },
+
+    /* ================= II. ARCHITECTURES ET SYSTÈMES ================= */
+    {
+      id: "archi",
+      num: "II",
+      title: "Architectures et systèmes",
+      theme: "Script Linux · Synchronisation · CPU vs GPU",
+      points: 24,
+      exercises: [
+        {
+          id: "script-linux",
+          title: "Exercice n°1 : Script Linux",
+          questions: [
+            { id: "q01", label: "Q01", title: "Extraire les noms de services → uniqueservices.txt", status: "todo", images: ["fb_photo_006.jpg", "fb_photo_007.jpg"],
+              statement: "À partir de /etc/services (sans fichiers intermédiaires, tubes + redirections), <strong>extraire tous les noms de services</strong> et enregistrer le résultat dans uniqueservices.txt (répertoire personnel), en supprimant lignes vides et commentaires. Chaque service doit apparaître une seule fois." },
+            { id: "q02", label: "Q02", title: "Trier les noms et supprimer les doublons", status: "todo", images: ["fb_photo_007.jpg"],
+              statement: "<strong>Trier</strong> les noms de services contenus dans uniqueservices.txt par ordre alphabétique <strong>en supprimant les doublons</strong>." },
+            { id: "q03", label: "Q03", title: "Supprimer les lignes vides", status: "todo", images: ["fb_photo_007.jpg"],
+              statement: "<strong>Supprimer les lignes vides</strong> du fichier uniqueservices.txt." },
+            { id: "q04", label: "Q04", title: "Compter les lignes (structure conditionnelle)", status: "todo", images: ["fb_photo_007.jpg"],
+              statement: "<strong>Compter les lignes</strong> de uniqueservices.txt en utilisant une structure conditionnelle qui affiche le nombre de services trouvés ou « aucun service trouvé »." },
+            { id: "q05", label: "Q05", title: "Rendre extract_services.sh exécutable et l'exécuter", status: "todo", images: ["fb_photo_007.jpg"],
+              statement: "Le script extract_services.sh contient les commandes des questions 1, 2, 3 et 4. <strong>Donner les commandes pour rendre le script exécutable, puis pour l'exécuter.</strong>" },
+          ],
+        },
+        {
+          id: "synchronisation",
+          title: "Exercice 2 : Synchronisation (robots)",
+          questions: [
+            { id: "q06", label: "Q06", title: "Compléter le pseudo-code des robots (segments AB, BC, BD)", status: "todo", images: ["fb_photo_007.jpg", "fb_photo_008.jpg"],
+              statement: "Deux processus RobotAC (A→B→C) et RobotDA (D→B→A) partagent les segments AB, BC et BD : chaque segment ne doit être utilisé que par <strong>un seul robot à la fois</strong>. <strong>Compléter le pseudo-code</strong> (blocs /*0*/ à /*6*/) pour respecter cette règle." },
+            { id: "q07", label: "Q07", title: "Famine ? Inter-blocage ? Justifier", status: "todo", images: ["fb_photo_008.jpg"],
+              statement: "La solution proposée en Q06 présente-t-elle un problème de <strong>famine</strong> ? D'<strong>inter-blocage</strong> ? Justifier." },
+          ],
+        },
+        {
+          id: "cpu-gpu",
+          title: "Exercice 3 : CPU vs GPU",
+          questions: [
+            { id: "q08", label: "Q08", title: "Pourquoi les GPUs sacrifient-ils la taille des caches ?", status: "todo", images: ["fb_photo_010.jpg"],
+              statement: "D'après le tableau comparatif CPU/GPU (cœurs, horloge, cache, unité de contrôle, UALs, interface mémoire, threads) : <strong>pourquoi les GPUs sacrifient-ils la taille des caches ?</strong>" },
+            { id: "q09", label: "Q09", title: "Trois types de tâches où CPU et GPU excellent", status: "todo", images: ["fb_photo_010.jpg"],
+              statement: "<strong>Donner trois (3) types de tâches où CPU et GPU excellent respectivement.</strong>" },
+            { id: "q10", label: "Q10", title: "Pourquoi la fréquence d'horloge GPU est-elle plus basse ?", status: "todo", images: ["fb_photo_010.jpg"],
+              statement: "<strong>Pourquoi la fréquence d'horloge d'un GPU est-elle plus basse</strong> que celle d'un CPU (1–2 GHz contre 3–5 GHz) ?" },
+            { id: "q11", label: "Q11", title: "Compromis architecturaux : polyvalence CPU vs spécialisation GPU", status: "todo", images: ["fb_photo_011.jpg"],
+              statement: "<strong>Quels compromis architecturaux expliquent la différence entre la polyvalence des CPUs et la spécialisation des GPUs ?</strong>" },
+            { id: "q12", label: "Q12", title: "Différences CPU/GPU et optimisation du cloud computing", status: "todo", images: ["fb_photo_011.jpg"],
+              statement: "<strong>Pourquoi la compréhension des différences CPU/GPU est-elle cruciale pour optimiser les flux de travail dans le cloud computing ?</strong>" },
+            { id: "q13", label: "Q13", title: "Latence faible (CPU) vs bande passante globale faible", status: "todo", images: ["fb_photo_012.jpg"],
+              statement: "D'après le tableau 2.4 (latence et bande passante par SM/cœur) : <strong>expliquer pourquoi le CPU affiche une latence plus faible dans les caches proches du cœur mais une bande passante plus faible à la mémoire globale que le GPU.</strong>" },
+            { id: "q14", label: "Q14", title: "Accès mémoire aléatoires sans localité : CPU ou GPU souffre le plus ?", status: "todo", images: ["fb_photo_012.jpg"],
+              statement: "Algorithme avec de nombreux accès mémoire aléatoires, faible localité spatiale et temporelle : <strong>quelle architecture — CPU ou GPU — risque le plus d'en souffrir, et pourquoi ?</strong>" },
+            { id: "q15", label: "Q15", title: "Pourquoi la latence globale élevée du GPU n'est pas forcément critique", status: "todo", images: ["fb_photo_012.jpg"],
+              statement: "<strong>Expliquer pourquoi la latence élevée de la mémoire globale du GPU n'est pas forcément un problème critique.</strong>" },
+            { id: "q16", label: "Q16", title: "Conséquences du passage obligatoire par le cache L2 (GPU)", status: "todo", images: ["fb_photo_012.jpg"],
+              statement: "<strong>Analyser les conséquences du passage obligatoire par le cache L2 pour le GPU.</strong>" },
+            { id: "q17", label: "Q17", title: "Risques si les transferts hôte–GPU ne sont pas maîtrisés", status: "todo", images: ["fb_photo_012.jpg"],
+              statement: "<strong>Quels risques de dégradation de performances surviennent si les transferts hôte–GPU ne sont pas maîtrisés ?</strong>" },
+            { id: "q18", label: "Q18", title: "Parallélisme massif, SIMT et boucle d'addition vectorielle", status: "todo", images: ["fb_photo_012.jpg", "fb_photo_013.jpg"],
+              statement: "Le modèle d'exécution des GPU est basé sur le <strong>parallélisme massif</strong> : chaque élément d'un calcul parallèle (ex. une addition vectorielle) est assigné à un thread distinct (SIMT, warps de 32 threads). <strong>Pourquoi la boucle séquentielle d'addition vectorielle n'existe-t-elle pas sur GPU ?</strong>" },
+            { id: "q19", label: "Q19", title: "Le modèle SIMT assimilé à un « SIMD géant »", status: "todo", images: ["fb_photo_013.jpg"],
+              statement: "Le modèle d'exécution GPU repose sur le parallélisme massif (SIMT, warps de 32 threads). <strong>Pourquoi le modèle SIMT d'un GPU peut-il être assimilé à un SIMD géant ?</strong> (Et pourquoi la boucle séquentielle d'addition vectorielle n'existe-t-elle pas sur GPU ?)" },
+            { id: "q20", label: "Q20", title: "Création/planification des threads GPU peu coûteuse", status: "todo", images: ["fb_photo_013.jpg"],
+              statement: "<strong>Qu'est-ce qui rend la création et la planification de threads GPU très peu coûteuses ?</strong>" },
+            { id: "q21", label: "Q21", title: "Thread GPU vs thread POSIX : des coûts différents", status: "todo", images: ["fb_photo_013.jpg"],
+              statement: "<strong>Expliquer pourquoi un thread GPU n'a pas le même coût qu'un thread POSIX.</strong>" },
+            { id: "q22", label: "Q22", title: "Importance du rôle des registres (threads GPU)", status: "todo", images: ["fb_photo_013.jpg"],
+              statement: "<strong>Quelle est l'importance du rôle des registres dans l'exécution des threads GPU ?</strong>" },
+          ],
+        },
+      ],
+    },
+
+    /* ================= BASES DE DONNÉES ================= */
+    {
+      id: "bdd",
+      num: "III",
+      title: "Bases de données",
+      theme: "Service National d'Archéologie (SNA)",
+      points: 20,
+      exercises: [
+        {
+          id: "sna",
+          title: "Schéma relationnel SNA et requêtes SQL",
+          questions: [
+            { id: "q01", label: "Q01", title: "Participation_Visiteur non en 2FN : montrer et corriger", status: "todo", images: ["fb_photo_014.jpg"],
+              statement: "Montrer que la relation Participation_Visiteur(#id_visite, #id_visiteur, date_inscription, commentaire, date_debut_visite, email_visiteur) <strong>n'est pas en 2FN</strong> et proposer la correction pour qu'elle le soit." },
+            { id: "q02", label: "Q02", title: "Spécialisation visiteurs nationaux / internationaux", status: "todo", images: ["fb_photo_014.jpg"],
+              statement: "Distinguer les visiteurs <strong>nationaux</strong> (ville de résidence) et <strong>internationaux</strong> (pays de résidence). Proposer une modification du modèle logique relationnel prenant en compte cette spécialisation, en justifiant le choix (structure des tables, clés, contraintes)." },
+            { id: "q03", label: "Q03", title: "CREATE TABLE Site (unicité composite + validation)", status: "todo", images: ["fb_photo_015.jpg"],
+              statement: "Écrire une requête SQL pour <strong>créer la table Site</strong> avec une contrainte d'unicité composite sur les coordonnées géographiques et une contrainte de validation garantissant une superficie strictement positive." },
+            { id: "q04", label: "Q04", title: "Visiteurs ayant participé à plus d'une visite (JOIN)", status: "todo", images: ["fb_photo_015.jpg"],
+              statement: "Écrire une requête SQL pour lister les visiteurs (nom, prénom, email) qui ont participé à <strong>plus d'une visite</strong>. (UTILISER LA JOINTURE.)" },
+            { id: "q05", label: "Q05", title: "Visites complètes (JOIN)", status: "todo", images: ["fb_photo_015.jpg"],
+              statement: "Écrire une requête SQL pour afficher les <strong>visites complètes</strong> (nombre d'inscrits = nb_places_max). (UTILISER LA JOINTURE.)" },
+            { id: "q06", label: "Q06", title: "Guides ayant animé plus de 5 visites en 2025 (JOIN)", status: "todo", images: ["fb_photo_015.jpg"],
+              statement: "Écrire une requête SQL pour afficher les noms des guides qui ont animé <strong>plus de 5 visites en 2025</strong>. (UTILISER LA JOINTURE.) Indication : YEAR(date_heure) = 2025." },
+            { id: "q07", label: "Q07", title: "Vue matérialisée Statistiques_Frequentation_Mensuelle", status: "todo", images: ["fb_photo_015.jpg"],
+              statement: "Implémenter une <strong>vue SQL matérialisée</strong> Statistiques_Frequentation_Mensuelle calculant le nombre de visiteurs par site et par mois, avec <strong>rafraîchissement incrémental toutes les nuits</strong>. Indication : DATE_TRUNC('month', date_heure)." },
+            { id: "q08", label: "Q08", title: "Analyse/optimisation de la requête de fréquentation annuelle", status: "todo", images: ["fb_photo_015.jpg"],
+              statement: "Analyser la requête qui calcule la fréquentation annuelle par site et proposer un <strong>plan d'optimisation : index composites, réécriture et partition pruning</strong>." },
+            { id: "q09", label: "Q09", title: "EXCEPT et INTERSECT : visites guidées oui, visites libres non", status: "todo", images: ["fb_photo_015.jpg"],
+              statement: "Écrire une requête SQL utilisant <strong>EXCEPT et INTERSECT</strong> pour identifier les visiteurs ayant participé à <strong>toutes les visites guidées d'un site donné en 2025, mais aucune visite libre</strong> à ce site." },
+            { id: "q10", label: "Q10", title: "Sous-requête corrélée : budget par artefact « rentable »", status: "todo", images: ["fb_photo_016.jpg"],
+              statement: "Écrire une <strong>sous-requête corrélée dans le SELECT</strong> pour afficher, pour chaque campagne de fouilles, le nom du site, le budget par artefact découvert (budget / COUNT(artefacts)) et l'indication « <strong>rentable</strong> » si ce ratio est inférieur à la moyenne nationale." },
+            { id: "q11", label: "Q11", title: "FULL OUTER JOIN Site–Organisation via Partenariat", status: "todo", images: ["fb_photo_016.jpg"],
+              statement: "Écrire une requête avec <strong>FULL OUTER JOIN</strong> entre Site et Organisation via la table de liaison Partenariat (id_site, id_organisation, date_debut, date_fin) pour lister tous les sites et toutes les organisations, en indiquant les partenariats actifs, expirés ou absents, avec <strong>gestion des NULL</strong>." },
+            { id: "q12", label: "Q12", title: "Stratégie de sauvegarde incrémentielle (SNA)", status: "todo", images: ["fb_photo_016.jpg"],
+              statement: "Proposer une <strong>stratégie de sauvegarde incrémentielle</strong> de la base SNA en expliquant : fréquence et logique sous-jacente ; outils/fonctionnalités du SGBD recommandés ; méthode de vérification d'intégrité ; stratégie de rétention et de stockage." },
+            { id: "q13", label: "Q13", title: "Restauration sélective après suppression (Bulla Regia, oct. 2025)", status: "todo", images: ["fb_photo_016.jpg"],
+              statement: "Suppression accidentelle de toutes les participations aux visites du site <strong>BULLA REGIA entre le 1ᵉʳ et le 31 octobre 2025</strong>. Avec une sauvegarde complète du 30 septembre, des différentielles quotidiennes et les journaux de transactions intacts, proposer une <strong>stratégie de restauration sélective</strong> minimisant la perte pour les autres sites, en préservant l'intégrité référentielle (Visite, Participation_Visiteur)." },
+            { id: "q14", label: "Q14", title: "JSONB vs NoSQL documents (descriptions multilingues)", status: "todo", images: ["fb_photo_016.jpg"],
+              statement: "Comparer une <strong>table SQL avec JSONB</strong> versus une <strong>collection NoSQL orientée documents</strong> pour stocker des descriptions d'artefacts multilingues à métadonnées évolutives : flexibilité du schéma, performances d'indexation multilingue, cohérence des requêtes analytiques." },
+            { id: "q15", label: "Q15", title: "MongoDB : collection sites avec sous-documents", status: "todo", images: ["fb_photo_017.jpg"],
+              statement: "Dans un SGBD NoSQL orienté documents (MongoDB), <strong>modéliser la collection sites</strong> en intégrant les artefacts et les campagnes de fouilles comme <strong>sous-documents</strong>, tout en garantissant l'<strong>atomicité des mises à jour d'une campagne</strong>." },
+          ],
+        },
+      ],
+    },
+
+    /* ================= RÉSEAUX ET SÉCURITÉ ================= */
+    {
+      id: "reseaux",
+      num: "IV",
+      title: "Réseaux et sécurité",
+      theme: "LAN d'entreprise, VLANs, routage, pare-feu, IDS/IPS et ACL",
+      points: 20,
+      exercises: [
+        {
+          id: "reseaux-p1",
+          title: "Partie 1 : Commutation, VLANs et routage",
+          questions: [
+            { id: "q01", label: "Q01", title: "Commutateurs non-bloquants A et B : throughput et capacité", status: "todo", images: ["fb_photo_018.jpg"],
+              statement: "Un commutateur non-bloquant permet à tous ses ports de fonctionner simultanément à pleine capacité sans perte. Pour les commutateurs <strong>A</strong> (24 ports cuivre 1 Gb/s + 2 ports fibre) et <strong>B</strong> (16 ports 10 Gb/s + 16 ports 1 Gb/s), calculer le <strong>débit utile total (throughput) minimal</strong> et les <strong>capacités de commutation</strong>, pour des paquets de 64 octets." },
+            { id: "q02", label: "Q02", title: "Découpage de 172.16.0.0/23 en 8 sous-réseaux (VLANs 10 à 80)", status: "todo", images: ["fb_photo_018.jpg", "fb_photo_019.jpg"],
+              statement: "Segmenter <strong>172.16.0.0/23</strong> en <strong>huit (08) sous-réseaux de tailles identiques</strong> (VLAN 10 DIRECTION, 20 SERVEURS, 30 COMPT-FINANCE, 40 IT-SUPPORT, 50 ADMIN-EQ, 60 SRV-CLI, 70 SRV-PROD, 80 SRV-Q). Pour chaque sous-réseau : adresse du sous-réseau, masque, adresse de diffusion, 1ʳᵉ et dernière adresses unicast." },
+            { id: "q03", label: "Q03", title: "Tables de routage pare-feu et commutateur d'agrégation", status: "todo", images: ["fb_photo_019.jpg"],
+              statement: "Dernière adresse unicast = passerelle. VLANs 10–50 sur le <strong>pare-feu</strong> (VLANIF10…50), VLANs 60–80 sur le <strong>commutateur d'agrégation L3</strong> (VLANIF60…80), interconnexion VLAN 200 (200.0.0.0/30, 1ʳᵉ IP sur l'agrégation), Internet via 41.220.31.21. <strong>Donner les tables de routage des deux équipements</strong> au format [destination]:[nœud suivant]:[interface de sortie]." },
+            { id: "q04", label: "Q04", title: "ONG (VLAN 300, VFW) : nouvelles routes vers le Cloud", status: "todo", images: ["fb_photo_020.jpg"],
+              statement: "L'ONG loue le dernier étage, utilise le pare-feu de l'entreprise via un <strong>pare-feu virtuel (VFW)</strong> : VLAN300, passerelle VLANIF300 = 192.168.10.1/24, trafic sortant via VLAN350 vers le routeur 10.10.0.1/24. <strong>Quelles sont les nouvelles routes du pare-feu virtuel pour garantir l'accès aux services Cloud ?</strong> Format : ([destination]:[nœud suivant]:[interface de sortie])." },
+            { id: "q05", label: "Q05", title: "VLANs autorisés sur le lien agrégation–pare-feu (10 Gb/s)", status: "todo", images: ["fb_photo_020.jpg"],
+              statement: "Liaison fibre 10 Gb/s entre pare-feu (XGEthernet0/8) et commutateur d'agrégation (XGEthernet0/1) : <strong>quels VLANs doivent être autorisés sur cette liaison ?</strong>" },
+            { id: "q06", label: "Q06", title: "XGEthernet0/1 : port access, trunk ou hybrid ?", status: "todo", images: ["fb_photo_020.jpg"],
+              statement: "L'interface XGEthernet0/1 du commutateur doit-elle être configurée en port <strong>access, trunk ou hybrid</strong> ? Pourquoi ?" },
+            { id: "q07", label: "Q07", title: "Encapsulation 802.1Q et VLAN natif : rôles", status: "todo", images: ["fb_photo_021.jpg"],
+              statement: "L'encapsulation <strong>802.1Q</strong> devra être supportée par les deux équipements. <strong>Quel est son rôle ? Quel est le rôle du VLAN natif ?</strong>" },
+            { id: "q08", label: "Q08", title: "VLANs autorisés sur chaque liaison du chemin ONG → Cloud", status: "todo", images: ["fb_photo_021.jpg"],
+              statement: "Chemin des paquets de l'ONG vers les services Cloud : <strong>énumérer les VLANs autorisés</strong> sur chaque liaison (Routeur ONG – Commutateur d'accès ONG ; Commutateur d'accès – Commutateur d'agrégation ; Commutateur d'agrégation – pare-feu)." },
+            { id: "q09", label: "Q09", title: "Table de commutation vide : apprentissage MAC (flooding)", status: "todo", images: ["fb_photo_021.jpg"],
+              statement: "Table de commutation du commutateur d'accès ONG <strong>vide au démarrage</strong>. Le port GEthernet0/10 reçoit une trame MAC source 0019.8CD5.8D39, destination 0016.0105.EF99. <strong>Comment le commutateur traite-t-il la trame, et quel est le contenu de sa table d'adresses MAC après mise à jour ?</strong>" },
+            { id: "q10", label: "Q10", title: "NAT pour le trafic de l'ONG : quel équipement ?", status: "todo", images: ["fb_photo_021.jpg"],
+              statement: "Pour le trafic de l'ONG, <strong>quel équipement assure la translation d'adresse NAT ?</strong>" },
+            { id: "q11", label: "Q11", title: "Service DHCP pour le réseau de l'ONG : où l'activer ?", status: "todo", images: ["fb_photo_021.jpg"],
+              statement: "<strong>Sur quel équipement et éventuellement sur quelle interface peut-on activer le service DHCP</strong> pour le réseau de l'ONG ?" },
+          ],
+        },
+        {
+          id: "reseaux-p2",
+          title: "Partie 2 : Sécurité (IDS/IPS, ACL)",
+          questions: [
+            { id: "q12", label: "Q12", title: "Identifier trois vulnérabilités de l'architecture", status: "todo", images: ["fb_photo_022.jpg", "fb_photo_023.jpg"],
+              statement: "Architecture : LAN 192.168.10.0/24, DMZ 172.16.1.0/24 (web + DNS), SRV 10.0.0.0/24 (BD, applications, messagerie), FW1, routeur interne R1, IDS en mode promiscuous sur la DMZ. Scénario : port scanning sur le serveur web, trafic RDP (3389) suspect, accès direct des employés à la BD (1433). <strong>Identifier trois (3) vulnérabilités ou faiblesses de conception.</strong>" },
+            { id: "q13", label: "Q13", title: "IDS vs IPS : différence et réponse de l'IDS en mode écoute", status: "todo", images: ["fb_photo_023.jpg"],
+              statement: "<strong>Expliquer la différence entre un IDS et un IPS.</strong> Quel type de réponse l'IDS actuel (en mode écoute) peut-il fournir face à l'alerte de trafic RDP suspect ?" },
+            { id: "q14", label: "Q14", title: "Trafic LAN ↔ SRV suffisamment contrôlé ?", status: "todo", images: ["fb_photo_023.jpg"],
+              statement: "Le trafic entre le Réseau Interne (LAN) et le Réseau Serveurs (SRV) est-il <strong>suffisamment contrôlé</strong> ? Justifier en citant l'équipement qui devrait idéalement gérer ce contrôle." },
+            { id: "q15", label: "Q15", title: "ACL étendues sur R1 (règles 1 et 2)", status: "todo", images: ["fb_photo_024.jpg"],
+              statement: "Politique : (1) seul le serveur d'applications 10.0.0.10 → BD 10.0.0.20 sur TCP 1433 ; (2) tout autre trafic LAN→SRV interdit, sauf SSH (22) depuis la station d'administration 192.168.10.50 vers tous les serveurs. <strong>Proposer une séquence d'ACL étendues pour R1</strong> (inbound/outbound sur l'interface SRV) au format [N°ACL]:[Action]:[Protocole]:[source]:[Port]:[description]." },
+            { id: "q16", label: "Q16", title: "Importance de l'ordre des règles ACL", status: "todo", images: ["fb_photo_024.jpg"],
+              statement: "<strong>Expliquer l'importance de l'ordre des règles</strong> dans l'ACL proposée. Que se passerait-il si la règle d'interdiction générale était placée avant les règles d'autorisation spécifiques ?" },
+            { id: "q17", label: "Q17", title: "Pourquoi une ACL standard n'est pas appropriée", status: "todo", images: ["fb_photo_024.jpg"],
+              statement: "<strong>Pourquoi l'utilisation d'une ACL standard ne serait-elle pas appropriée</strong> pour ce scénario ?" },
+            { id: "q18", label: "Q18", title: "Emplacement supplémentaire pour un second IDS/IPS", status: "todo", images: ["fb_photo_024.jpg"],
+              statement: "<strong>Recommander un emplacement supplémentaire</strong> pour le déploiement d'un second IDS/IPS, justifier le choix et expliquer quel type d'attaque cet emplacement permettrait de mieux détecter ou prévenir." },
+            { id: "q19", label: "Q19", title: "Alerte RDP sur le serveur web : deux actions immédiates", status: "todo", images: ["fb_photo_024.jpg"],
+              statement: "Le serveur web de la DMZ a généré une alerte RDP (port 3389) : <strong>décrire deux (2) actions immédiates</strong> à prendre sur le serveur web lui-même pour mitiger ce risque, en plus de la configuration du pare-feu." },
+            { id: "q20", label: "Q20", title: "Recommandation stratégique long terme (Zero Trust…)", status: "todo", images: ["fb_photo_025.jpg"],
+              statement: "<strong>Proposer une recommandation stratégique à long terme</strong> pour améliorer la posture de sécurité, au-delà des ACL et des IDS/IPS (ex. : Zero Trust, micro-segmentation…). Développer brièvement l'avantage de cette approche." },
+          ],
+        },
+      ],
+    },
+
+    /* ================= IA ET DEVOPS ================= */
+    {
+      id: "ia-devops",
+      num: "V",
+      title: "IA et DevOps",
+      theme: "Pipeline DevOps + MLOps, détection d'anomalies dans les logs",
+      points: 12,
+      exercises: [
+        {
+          id: "ia",
+          title: "Pipeline d'inférence anomaly_detector.py (GitHub Actions, pytest)",
+          questions: [
+            { id: "q01", label: "Q01", title: "Étapes typiques d'un pipeline CI/CD", status: "todo", images: ["fb_photo_026.jpg"],
+              statement: "<strong>Indiquer les étapes typiques d'un pipeline CI/CD</strong> pour ce projet (de la phase de commit jusqu'au déploiement du modèle)." },
+            { id: "q02", label: "Q02", title: "Reproductibilité et traçabilité du modèle (MLOps)", status: "todo", images: ["fb_photo_026.jpg"],
+              statement: "<strong>Proposer une amélioration DevOps pour garantir la reproductibilité et la traçabilité du modèle</strong> (dans un contexte MLOps)." },
+            { id: "q03", label: "Q03", title: "Intégrer le test automatique dans le pipeline CI/CD", status: "todo", images: ["fb_photo_026.jpg"],
+              statement: "<strong>Expliquer comment vous intégreriez le test automatique de ce script dans le pipeline CI/CD</strong> (type de test, déclencheur, outil)." },
+            { id: "q04", label: "Q04", title: "Test unitaire pytest pour preprocess() / error_rate", status: "todo", images: ["fb_photo_026.jpg"],
+              statement: "<strong>Écrire un test unitaire (pytest)</strong> pour vérifier que la fonction preprocess() calcule correctement le taux d'erreur error_rate." },
+            { id: "q05", label: "Q05", title: "Deux faiblesses qualité logicielle / testabilité", status: "todo", images: ["fb_photo_026.jpg"],
+              statement: "<strong>Identifier deux faiblesses dans ce code</strong> du point de vue de la qualité logicielle / testabilité." },
+            { id: "q06", label: "Q06", title: "Scénario de test d'intégration (predict_anomaly)", status: "todo", images: ["fb_photo_026.jpg"],
+              statement: "<strong>Décrire un scénario de test d'intégration pertinent</strong> pour l'ensemble du pipeline (predict_anomaly())." },
+            { id: "q07", label: "Q07", title: "Apprentissage supervisé, non supervisé ou semi-supervisé ?", status: "todo", images: ["fb_photo_026.jpg"],
+              statement: "Le modèle détecte les anomalies à partir de variables (cpu, memory, error_rate). <strong>Quelle approche d'apprentissage serait la plus appropriée : supervisée, non supervisée ou semi-supervisée ? Pourquoi ?</strong>" },
+            { id: "q08", label: "Q08", title: "Deux indicateurs d'évaluation du modèle", status: "todo", images: ["fb_photo_026.jpg"],
+              statement: "<strong>Proposer deux indicateurs d'évaluation adaptés</strong> pour mesurer les performances de ce modèle." },
+          ],
+        },
+      ],
+    },
+  ],
+};
