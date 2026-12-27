@@ -3,65 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tech2025 — Correction du Concours des Technologues | Dashboard</title>
-  <meta name="description" content="Correction exercice par exercice du concours des Technologues 2025 — Sciences et Techniques Informatiques. Dashboard avec menu latéral : Algorithmique, Architectures et systèmes, Bases de données, Réseaux et sécurité, IA et DevOps.">
+  <title>Tech2025 — Concours des Technologues | Jour 1 & Jour 2</title>
+  <meta name="description" content="Corrections du Concours des Technologues : Jour 1 — épreuve écrite 2025 (Algorithmique, Architectures et systèmes, Bases de données, Réseaux et sécurité, IA et DevOps) ; Jour 2 — épreuve d'application Channel Manager (UML, Java, Scrum, SQL/PL-SQL/NoSQL, IA, DevOps).">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#f1f5f9;color:#0f172a}
+    a{text-decoration:none}
+    .wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+    .brand{font-weight:900;font-size:20px;color:#0f172a}
+    .brand small{display:block;font-size:12px;color:#64748b;font-weight:600}
+    .site-link{font-size:13.5px;font-weight:700;color:#4338ca;background:#eef2ff;padding:9px 14px;border-radius:10px}
+    .site-link:hover{background:#e0e7ff}
+    .hero{background:linear-gradient(135deg,#312e81,#4f46e5 55%,#0d9488);color:#fff;border-radius:24px;padding:38px 34px;box-shadow:0 10px 30px rgba(15,23,42,.12)}
+    .hero h1{margin:0 0 10px;font-size:clamp(26px,4vw,38px);line-height:1.15}
+    .hero p{margin:0;max-width:680px;color:#e0e7ff;font-size:16px;line-height:1.6}
+    .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:22px}
+    .day-card{background:#fff;border:2px solid #e2e8f0;border-radius:20px;padding:26px;color:#0f172a;box-shadow:0 10px 30px rgba(15,23,42,.08);display:flex;flex-direction:column;gap:10px}
+    .day-card:hover{border-color:#4f46e5;transform:translateY(-3px);transition:transform .2s}
+    .day-num{align-self:flex-start;background:#4f46e5;color:#fff;font-weight:800;font-size:13px;padding:5px 12px;border-radius:99px}
+    .day-card.j2 .day-num{background:#0d9488}
+    .day-card h2{margin:2px 0 0;font-size:22px}
+    .day-card p{margin:0;color:#64748b;font-size:14.5px;line-height:1.6;flex:1}
+    .day-meta{display:flex;flex-wrap:wrap;gap:8px}
+    .day-meta span{font-size:12.5px;font-weight:700;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:99px;padding:5px 11px;color:#334155}
+    .day-cta{font-weight:800;color:#4338ca}
+    .day-card.j2 .day-cta{color:#0f766e}
+    .foot{text-align:center;color:#64748b;font-size:13px;margin-top:34px}
+  </style>
 </head>
 <body>
-  <div id="app" class="app">
-    <!-- ===== Barre latérale (menu de gauche) ===== -->
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-head">
-        <a class="brand" href="#/">
-          <span class="brand-icon">🎓</span>
-          <span class="brand-text">Tech<strong>2025</strong><small>Concours des Technologues</small></span>
-        </a>
-        <button id="sidebar-close" class="icon-btn only-mobile" aria-label="Fermer le menu">✕</button>
-      </div>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="./">🎓 Tech<strong>2025</strong><small>Concours des Technologues — Corrections</small></a>
+      <a class="site-link" href="../">🏠 Revision Technologue</a>
+    </div>
 
-      <div class="search-box">
-        <span>🔍</span>
-        <input id="search" type="search" placeholder="Rechercher une question… (ex : Safe, VLAN, SQL)" autocomplete="off">
-      </div>
-      <div id="search-results" class="search-results" hidden></div>
+    <div class="hero">
+      <h1>🎓 Concours des Technologues</h1>
+      <p>Les deux jours de l'épreuve, corrigés <strong>question par question</strong>. Choisissez votre jour :</p>
+    </div>
 
-      <div class="progress-wrap">
-        <div class="progress-label"><span>Progression des corrections</span><strong id="progress-text">0 / 0</strong></div>
-        <div class="progress-bar"><div id="progress-fill"></div></div>
-        <a id="continue-link" class="continue-btn" href="#/">▶ Continuer la correction</a>
-      </div>
+    <div class="days">
+      <a class="day-card j1" href="jour1/">
+        <span class="day-num">📅 Jour 1</span>
+        <h2>Épreuve écrite — Sciences et Techniques Informatiques</h2>
+        <p>Algorithmique (N-Reines), Architectures et systèmes (Linux, synchronisation, CPU/GPU), Bases de données (SNA), Réseaux et sécurité, IA et DevOps.</p>
+        <div class="day-meta"><span>⏱️ 6 heures</span><span>📚 75 questions</span><span>✅ 75 / 75 corrigées</span></div>
+        <span class="day-cta">Ouvrir le dashboard Jour 1 →</span>
+      </a>
 
-      <nav id="menu" class="menu" aria-label="Menu des exercices"></nav>
+      <a class="day-card j2" href="jour2/">
+        <span class="day-num">📅 Jour 2</span>
+        <h2>Épreuve d'application — « Channel Manager »</h2>
+        <p>Étude de cas hôtelière (OTA) : modélisation UML, implémentation Java, conduite de projet Scrum, SQL / PL-SQL / NoSQL, IA &amp; reporting, réseaux, DevOps et cloud.</p>
+        <div class="day-meta"><span>⏱️ 8 heures</span><span>📚 56 questions</span><span>✅ 56 / 56 corrigées</span></div>
+        <span class="day-cta">Ouvrir le dashboard Jour 2 →</span>
+      </a>
+    </div>
 
-      <div class="sidebar-foot">
-        <p>📄 Sujet original : <a href="fb_photo_001.jpg" target="_blank" rel="noopener">page de garde</a> · 26 pages photographiées dans le dossier <code>tech2025/</code>.</p>
-      </div>
-    </aside>
-    <div id="sidebar-overlay" class="sidebar-overlay" hidden></div>
-
-    <!-- ===== Zone principale ===== -->
-    <main class="main">
-      <header class="topbar">
-        <button id="menu-btn" class="icon-btn" aria-label="Ouvrir le menu">☰</button>
-        <nav id="breadcrumb" class="breadcrumb"></nav>
-        <a class="back-home" href="../">🏠 Revision Technologue</a>
-      </header>
-      <section id="content" class="content"></section>
-      <footer class="main-foot">Correction progressive du concours 2025 — une nouvelle question est ajoutée à chaque session d'étude. Préparation au concours de l'année prochaine 💪</footer>
-    </main>
+    <p class="foot">Préparation au Concours des Technologues 💪 — une page par question, menu latéral, recherche et barre de progression dans chaque dashboard.</p>
   </div>
-
-  <!-- Visionneuse d'image du sujet -->
-  <div id="lightbox" class="lightbox" hidden>
-    <button id="lightbox-close" class="lightbox-close" aria-label="Fermer">✕</button>
-    <img id="lightbox-img" alt="Page du sujet d'examen">
-    <p id="lightbox-caption"></p>
-  </div>
-
-  <script src="data.js"></script>
-  <script src="dashboard.js"></script>
 </body>
 </html>

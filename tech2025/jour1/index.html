@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech2025 — Correction du Concours des Technologues | Dashboard</title>
+  <meta name="description" content="Correction exercice par exercice du concours des Technologues 2025 — Sciences et Techniques Informatiques. Dashboard avec menu latéral : Algorithmique, Architectures et systèmes, Bases de données, Réseaux et sécurité, IA et DevOps.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- ===== Barre latérale (menu de gauche) ===== -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <a class="brand" href="#/">
+          <span class="brand-icon">🎓</span>
+          <span class="brand-text">Tech<strong>2025</strong><small>Concours des Technologues</small></span>
+        </a>
+        <button id="sidebar-close" class="icon-btn only-mobile" aria-label="Fermer le menu">✕</button>
+      </div>
+
+      <div class="search-box">
+        <span>🔍</span>
+        <input id="search" type="search" placeholder="Rechercher une question… (ex : Safe, VLAN, SQL)" autocomplete="off">
+      </div>
+      <div id="search-results" class="search-results" hidden></div>
+
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Progression des corrections</span><strong id="progress-text">0 / 0</strong></div>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+        <a id="continue-link" class="continue-btn" href="#/">▶ Continuer la correction</a>
+      </div>
+
+      <nav id="menu" class="menu" aria-label="Menu des exercices"></nav>
+
+      <div class="sidebar-foot">
+        <p>📄 Sujet original : <a href="fb_photo_001.jpg" target="_blank" rel="noopener">page de garde</a> · 26 pages photographiées dans le dossier <code>tech2025/jour1/</code>.</p>
+      </div>
+    </aside>
+    <div id="sidebar-overlay" class="sidebar-overlay" hidden></div>
+
+    <!-- ===== Zone principale ===== -->
+    <main class="main">
+      <header class="topbar">
+        <button id="menu-btn" class="icon-btn" aria-label="Ouvrir le menu">☰</button>
+        <nav id="breadcrumb" class="breadcrumb"></nav>
+        <a class="back-home" href="../">📅 Choisir le jour (Tech2025)</a>
+      </header>
+      <section id="content" class="content"></section>
+      <footer class="main-foot">Jour 1 — Épreuve écrite 2025 (75/75 corrigées) · voir aussi le <a href="../jour2/">Jour 2</a>. Préparation au concours 💪</footer>
+    </main>
+  </div>
+
+  <!-- Visionneuse d'image du sujet -->
+  <div id="lightbox" class="lightbox" hidden>
+    <button id="lightbox-close" class="lightbox-close" aria-label="Fermer">✕</button>
+    <img id="lightbox-img" alt="Page du sujet d'examen">
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
