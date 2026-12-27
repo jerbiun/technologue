@@ -1220,21 +1220,142 @@ access-list 100 deny   ip any any
           id: "ia",
           title: "Pipeline d'inférence anomaly_detector.py (GitHub Actions, pytest)",
           questions: [
-            { id: "q01", label: "Q01", title: "Étapes typiques d'un pipeline CI/CD", status: "todo", images: ["fb_photo_026.jpg"],
+            { id: "q01", label: "Q01", title: "Étapes typiques d'un pipeline CI/CD", status: "done", images: ["fb_photo_026.jpg"],
+              correction: `
+                <h4>✅ Pipeline type pour ce projet (GitHub → GitHub Actions → déploiement du modèle)</h4>
+                <ol>
+                <li><strong>Commit / Pull Request :</strong> le développeur pousse son code sur GitHub ; l'événement déclenche le workflow GitHub Actions.</li>
+                <li><strong>Checkout + environnement :</strong> récupération du code (<code>actions/checkout</code>), installation de Python et des dépendances figées (<code>pip install -r requirements.txt</code> / lockfile), cache des dépendances.</li>
+                <li><strong>Qualité &amp; tests (CI) :</strong> linting éventuel, puis <code>pytest</code> (tests unitaires Q04 + test d'intégration Q06). Échec = pipeline rouge, rien ne continue.</li>
+                <li><strong>Build :</strong> création de l'artefact déployable (package / image Docker) incluant le <strong>modèle versionné</strong> (<code>models/log_anomaly_model.pkl</code> référencé par sa version, Q02).</li>
+                <li><strong>Merge protégé :</strong> la PR n'est fusionnable dans <code>main</code> que si tous les jobs passent (protection de branche).</li>
+                <li><strong>Déploiement (CD) :</strong> sur push vers <code>main</code> : déploiement en recette/staging, smoke test (<code>predict_anomaly</code> charge le modèle et prédit), puis promotion en production.</li>
+                <li><strong>Supervision :</strong> logs du modèle déployé (version chargée), dérive des données/performance, rollback vers l'artefact précédent si anomalie.</li>
+                </ol>
+                <div class="tip">🧠 Chaîne à retenir : <strong>commit → CI (tests) → build artefact+modèle → merge → CD (staging→prod) → monitoring</strong>. Aucune étape manuelle entre le push et la mise en production.</div>
+              `,
               statement: "<strong>Indiquer les étapes typiques d'un pipeline CI/CD</strong> pour ce projet (de la phase de commit jusqu'au déploiement du modèle)." },
-            { id: "q02", label: "Q02", title: "Reproductibilité et traçabilité du modèle (MLOps)", status: "todo", images: ["fb_photo_026.jpg"],
+            { id: "q02", label: "Q02", title: "Reproductibilité et traçabilité du modèle (MLOps)", status: "done", images: ["fb_photo_026.jpg"],
+              correction: `
+                <h4>✅ Amélioration proposée : versionner code + données + modèle + environnement (MLflow + DVC)</h4>
+                <p>Le piège actuel : <code>models/log_anomaly_model.pkl</code> est un fichier sans identité — impossible de savoir <em>quel code, quelles données, quels paramètres</em> l'ont produit, ni de le reproduire. Correctif MLOps en 4 verrous :</p>
+                <ol>
+                <li><strong>Code :</strong> commit Git tagué (SHA = version du code d'entraînement).</li>
+                <li><strong>Données :</strong> versionnées avec <strong>DVC</strong> (empreinte/hash du dataset dans Git, gros fichiers dans un stockage d'artefacts) — on peut restaurer <em>exactement</em> les logs d'entraînement.</li>
+                <li><strong>Modèle :</strong> chaque entraînement enregistré dans <strong>MLflow</strong> (run id, hyperparamètres, métriques, artefact <code>.pkl</code> horodaté/versionné) ; le déploiement référence une version de modèle précise, jamais « le fichier courant ».</li>
+                <li><strong>Environnement :</strong> dépendances figées (<code>requirements.txt</code> verrouillé / <code>poetry.lock</code>, version de Python épinglée) + <strong>graines aléatoires fixées</strong> (<code>random_state</code>) → réentraîner depuis le même tag donne le même modèle (aux tolérances numériques près).</li>
+                </ol>
+                <div class="tip">🧠 En production, journaliser la <strong>version du modèle</strong> à chaque prédiction : en cas d'incident, on peut rejouer, comparer et revenir arrière (<em>rollback</em>) sur la version fautive. Traçabilité = <strong>git SHA + hash données + run MLflow + lockfile</strong>, attachés à chaque modèle.</div>
+              `,
               statement: "<strong>Proposer une amélioration DevOps pour garantir la reproductibilité et la traçabilité du modèle</strong> (dans un contexte MLOps)." },
-            { id: "q03", label: "Q03", title: "Intégrer le test automatique dans le pipeline CI/CD", status: "todo", images: ["fb_photo_026.jpg"],
+            { id: "q03", label: "Q03", title: "Intégrer le test automatique dans le pipeline CI/CD", status: "done", images: ["fb_photo_026.jpg"],
+              correction: `
+                <h4>✅ Intégration : job <code>pytest</code> déclenché par push/PR, bloquant pour le déploiement</h4>
+                <ul>
+                <li><strong>Type de test :</strong> tests <strong>unitaires</strong> sur <code>preprocess()</code> (Q04) et <code>load_model()</code> (fichier absent → exception), plus le test <strong>d'intégration</strong> <code>predict_anomaly()</code> (Q06) avec un mini-CSV et un modèle de test.</li>
+                <li><strong>Déclencheur :</strong> <code>on: [push, pull_request]</code> dans GitHub Actions — chaque proposition de code est testée <em>avant</em> le merge.</li>
+                <li><strong>Outil :</strong> <code>pytest</code> dans un job <code>test</code> dédié ; les jobs suivants (<code>build</code>, <code>deploy</code>) déclarent <code>needs: test</code> → déploiement <strong>impossible si les tests échouent</strong>.</li>
+                </ul>
+                <pre>name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -r requirements.txt pytest
+      - run: pytest tests/
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    # ... déploiement du modèle uniquement si les tests passent</pre>
+                <div class="tip">🧠 Le verrou de branche GitHub (<em>required status checks</em>) transforme ce job en <strong>porte obligatoire</strong> : pas de merge dans <code>main</code> tant que <code>pytest</code> n'est pas vert.</div>
+              `,
               statement: "<strong>Expliquer comment vous intégreriez le test automatique de ce script dans le pipeline CI/CD</strong> (type de test, déclencheur, outil)." },
-            { id: "q04", label: "Q04", title: "Test unitaire pytest pour preprocess() / error_rate", status: "todo", images: ["fb_photo_026.jpg"],
+            { id: "q04", label: "Q04", title: "Test unitaire pytest pour preprocess() / error_rate", status: "done", images: ["fb_photo_026.jpg"],
+              correction: `
+                <h4>✅ Test unitaire pytest</h4>
+                <p>Rappel de la fonction : <code>error_rate = errors / (requests + 1)</code>, et <code>preprocess</code> retourne les colonnes <code>cpu, memory, error_rate</code>.</p>
+                <pre>import pytest
+import pandas as pd
+from anomaly_detector import preprocess
+
+
+def test_preprocess_calcule_error_rate():
+    # Jeu de test : 1 erreur / (9+1) requêtes = 0.1 ; 0 erreur = 0.0
+    df = pd.DataFrame({
+        'cpu':      [10, 20],
+        'memory':   [50, 60],
+        'errors':   [1, 0],
+        'requests': [9, 4],
+    })
+
+    resultat = preprocess(df)
+
+    # 1) Les bonnes colonnes, dans le bon ordre
+    assert list(resultat.columns) == ['cpu', 'memory', 'error_rate']
+    # 2) Le taux d'erreur est correctement calculé
+    assert resultat['error_rate'].tolist() == pytest.approx([0.1, 0.0])
+
+
+def test_preprocess_sans_requete_pas_de_division_par_zero():
+    # requests = 0 → dénominateur (0 + 1) = 1 → error_rate = errors
+    df = pd.DataFrame({
+        'cpu': [30], 'memory': [70], 'errors': [2], 'requests': [0],
+    })
+    assert preprocess(df)['error_rate'].iloc[0] == pytest.approx(2.0)</pre>
+                <div class="tip">🧠 Un bon test unitaire vérifie le <strong>cas nominal</strong> (valeurs calculées à la main) <strong>et un cas limite</strong> (ici <code>requests = 0</code>, la raison d'être du <code>+ 1</code> anti-division-par-zéro). Exécution : <code>pytest tests/test_preprocess.py -v</code>.</div>
+              `,
               statement: "<strong>Écrire un test unitaire (pytest)</strong> pour vérifier que la fonction preprocess() calcule correctement le taux d'erreur error_rate." },
-            { id: "q05", label: "Q05", title: "Deux faiblesses qualité logicielle / testabilité", status: "todo", images: ["fb_photo_026.jpg"],
+            { id: "q05", label: "Q05", title: "Deux faiblesses qualité logicielle / testabilité", status: "done", images: ["fb_photo_026.jpg"],
+              correction: `
+                <h4>✅ Faiblesse 1 : fonctions couplées au système de fichiers (chemins en dur)</h4>
+                <p><code>MODEL_PATH = "models/log_anomaly_model.pkl"</code> est une constante globale, <code>load_model()</code> lit ce chemin, et le <code>main</code> lit <code>data/server_log.csv</code> en dur. Conséquences : impossible d'injecter un <strong>modèle factice (mock)</strong> ou un <strong>chemin temporaire</strong> dans un test sans modifier le code ou utiliser <code>monkeypatch</code> ; le code est couplé à l'arborescence du poste du développeur.</p>
+                <div class="tip">🛠️ Correctif : injection de dépendances — <code>def predict_anomaly(log_df, model=None, model_path=MODEL_PATH)</code> : par défaut le comportement actuel, en test on passe un modèle factice. Même remarque pour le <code>load_model()</code> appelé <em>à chaque</em> <code>predict_anomaly()</code> : rechargement du pickle à chaque appel (coût E/S) alors qu'un chargement unique/cache suffirait.</div>
+                <h4>✅ Faiblesse 2 : <code>preprocess()</code> mute son entrée et ne valide rien</h4>
+                <p><code>log_df['error_rate'] = …</code> <strong>modifie le DataFrame de l'appelant</strong> (effet de bord caché : un test qui réutilise son DataFrame est pollué) et suppose que <code>errors/requests/cpu/memory</code> existent — sinon <code>KeyError</code> brut, sans message exploitable. Difficile à tester proprement et fragile en production.</p>
+                <div class="tip">🛠️ Correctif : travailler sur une <strong>copie</strong> (<code>log_df = log_df.copy()</code>), valider les colonnes attendues avec un message d'erreur explicite. (Bonus : <code>raise Exception(…)</code> dans <code>load_model</code> perd le type <code>FileNotFoundError</code> d'origine — préférer <code>raise … from e</code>.)</div>
+              `,
               statement: "<strong>Identifier deux faiblesses dans ce code</strong> du point de vue de la qualité logicielle / testabilité." },
-            { id: "q06", label: "Q06", title: "Scénario de test d'intégration (predict_anomaly)", status: "todo", images: ["fb_photo_026.jpg"],
+            { id: "q06", label: "Q06", title: "Scénario de test d'intégration (predict_anomaly)", status: "done", images: ["fb_photo_026.jpg"],
+              correction: `
+                <h4>✅ Scénario de test d'intégration de bout en bout</h4>
+                <p><strong>Given (préparation, en répertoire temporaire isolé) :</strong> un mini-CSV de logs (<code>server_log.csv</code> de test) contenant une ligne <em>normale</em> (cpu/memory faibles, peu d'erreurs) et une ligne <em>anormale</em> (cpu/memory très élevés, taux d'erreurs massif) ; un <strong>modèle de test</strong> entraîné sur les mêmes 3 features (<code>cpu, memory, error_rate</code>) déposé au chemin attendu <code>models/log_anomaly_model.pkl</code>.</p>
+                <p><strong>When (exécution) :</strong> <code>preds = predict_anomaly(pd.read_csv("data/server_log.csv"))</code> — ou en vraie intégration CLI : <code>python anomaly_detector.py</code>.</p>
+                <p><strong>Then (assertions) :</strong></p>
+                <ul>
+                <li>Aucune exception ; sortie = <strong>une prédiction par ligne</strong> du CSV (longueur cohérente) ;</li>
+                <li>Valeurs dans <strong>{0, 1}</strong> (classes du modèle), sans NaN ;</li>
+                <li>La ligne anormale est classée <strong>1</strong> et la normale <strong>0</strong> ;</li>
+                <li><strong>Déterminisme :</strong> un second appel donne exactement le même résultat.</li>
+                </ul>
+                <div class="tip">🧠 Ce test <strong>intègre tout</strong> : lecture du modèle (joblib), <code>preprocess</code> (création de <code>error_rate</code>), compatibilité des features avec le modèle entraîné (<em>feature drift</em> = l'erreur classique du ML en prod). Il tourne dans le job CI <code>pytest</code> (Q03) à chaque PR.</div>
+              `,
               statement: "<strong>Décrire un scénario de test d'intégration pertinent</strong> pour l'ensemble du pipeline (predict_anomaly())." },
-            { id: "q07", label: "Q07", title: "Apprentissage supervisé, non supervisé ou semi-supervisé ?", status: "todo", images: ["fb_photo_026.jpg"],
+            { id: "q07", label: "Q07", title: "Apprentissage supervisé, non supervisé ou semi-supervisé ?", status: "done", images: ["fb_photo_026.jpg"],
+              correction: `
+                <h4>✅ Réponse : apprentissage non supervisé (détection d'anomalies)</h4>
+                <ul>
+                <li><strong>Pas d'étiquettes :</strong> les logs historiques ne disent pas « ceci était une anomalie » — des incidents réels ne sont étiquetés que rarement, et l'on ne peut pas entraîner un classifieur supervisé (anomalie vs normal) sans exemples annotés des deux classes.</li>
+                <li><strong>Les anomalies sont rares et nouvelles :</strong> le prochain incident ne ressemblera probablement pas aux précédents ; un modèle supervisé n'apprendrait que les anomalies <em>déjà vues</em>.</li>
+                <li><strong>Approche non supervisée :</strong> apprendre le comportement <em>normal</em> du système (majorité des logs) puis signaler les écarts — <strong>Isolation Forest, One-Class SVM, auto-encodeurs</strong> sur (<code>cpu, memory, error_rate</code>). C'est exactement la tâche du script : <em>« détecter des anomalies »</em>.</li>
+                </ul>
+                <div class="tip">🧠 Ni supervisé (pas de labels fiables) ni vraiment semi-supervisé ici : l'approche <strong>non supervisée « normal-only »</strong> est la référence en détection d'anomalies opérationnelle. Si des incidents <em>annotés</em> devenaient disponibles en quantité, le <strong>semi-supervisé (PU-learning)</strong> deviendrait un raffinement possible — mais la base reste l'apprentissage du normal.</div>
+              `,
               statement: "Le modèle détecte les anomalies à partir de variables (cpu, memory, error_rate). <strong>Quelle approche d'apprentissage serait la plus appropriée : supervisée, non supervisée ou semi-supervisée ? Pourquoi ?</strong>" },
-            { id: "q08", label: "Q08", title: "Deux indicateurs d'évaluation du modèle", status: "todo", images: ["fb_photo_026.jpg"],
+            { id: "q08", label: "Q08", title: "Deux indicateurs d'évaluation du modèle", status: "done", images: ["fb_photo_026.jpg"],
+              correction: `
+                <h4>✅ Deux indicateurs adaptés (classes très déséquilibrées)</h4>
+                <p>Les anomalies sont <strong>rares</strong> (ex. 1 % des logs) : l'<em>accuracy</em> est trompeuse (prédire « normal » partout donne 99 % sans détecter aucune anomalie). Il faut des métriques centrées sur la classe rare :</p>
+                <table>
+                <tr><th>Indicateur</th><th>Définition</th><th>Lecture opérationnelle</th></tr>
+                <tr><td><strong>F1-score</strong></td><td>Moyenne harmonique de la <strong>précision</strong> (<code>TP/(TP+FP)</code> : les alertes sont-elles justifiées ?) et du <strong>rappel</strong> (<code>TP/(TP+FN)</code> : les vraies anomalies sont-elles captées ?)</td><td>Un seul chiffre d'équilibre alerte fiable / anomalie ratée ; à optimiser en choisissant le seuil du modèle (en ops, on privilégie souvent un <strong>rappel élevé</strong> : rater une anomalie coûte plus cher qu'une fausse alerte)</td></tr>
+                <tr><td><strong>Aire sous la courbe Precision-Recall (PR-AUC)</strong></td><td>Intégrale précision/rappel sur tous les seuils ; variante adaptée aux classes rares (contrairement à ROC-AUC, gonflée par les vrais négatifs)</td><td>Compare les modèles indépendamment du seuil choisi ; le critère de sélection de modèle le plus pertinent ici</td></tr>
+                </table>
+                <div class="tip">🧠 À bannir dans ce contexte : l'<strong>accuracy</strong>. À rapporter toujours avec la <strong>matrice de confusion</strong> (TP/FP/FN/TN) sur un jeu de test annoté (échantillon étiqueté par des experts pour l'évaluation — même si l'entraînement est non supervisé, Q07).</div>
+              `,
               statement: "<strong>Proposer deux indicateurs d'évaluation adaptés</strong> pour mesurer les performances de ce modèle." },
           ],
         },
