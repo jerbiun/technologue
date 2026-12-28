@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📚 Résumé 2026 — Révision express des 2 jours | Tech2025</title>
+  <meta name="description" content="Page de révision express du Concours des Technologues 2026 : définitions, résumés de cours, logique de résolution et pièges pour chaque section des épreuves Jour 1 (écrite) et Jour 2 (application), sujets actuels des ISET et stratégie le jour J.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:'Inter',system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.65}
+    a{color:#4338ca;text-decoration:none}
+    a:hover{text-decoration:underline}
+    .layout{display:flex;align-items:flex-start;max-width:1280px;margin:0 auto}
+    /* ---------- Menu latéral ---------- */
+    .side{position:sticky;top:0;height:100vh;width:292px;flex-shrink:0;background:#0f172a;color:#e2e8f0;padding:22px 18px;overflow-y:auto}
+    .side .brand{display:block;color:#fff;font-weight:900;font-size:19px;margin-bottom:2px}
+    .side .brand:hover{text-decoration:none}
+    .side .sub{font-size:12px;color:#94a3b8;margin:0 0 16px}
+    .side h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin:18px 0 7px}
+    .side a.link{display:block;color:#cbd5e1;font-size:13.5px;font-weight:600;padding:6px 10px;border-radius:8px;line-height:1.35}
+    .side a.link:hover{background:rgba(255,255,255,.08);color:#fff;text-decoration:none}
+    .side a.home{display:block;margin-top:18px;background:#4f46e5;color:#fff;font-weight:700;font-size:13.5px;padding:10px 12px;border-radius:10px;text-align:center}
+    .side a.home:hover{background:#4338ca;text-decoration:none}
+    .side a.home.alt{background:rgba(255,255,255,.12)}
+    .side a.home.alt:hover{background:rgba(255,255,255,.2)}
+    /* ---------- Contenu ---------- */
+    .main{flex:1;min-width:0;padding:26px 30px 70px}
+    .hero{background:linear-gradient(135deg,#312e81,#4f46e5 55%,#0d9488);color:#fff;border-radius:24px;padding:36px 34px;box-shadow:0 10px 30px rgba(15,23,42,.12);margin-bottom:22px}
+    .hero h1{margin:0 0 10px;font-size:clamp(25px,4vw,38px);line-height:1.15}
+    .hero p{margin:0;max-width:760px;color:#e0e7ff;font-size:15.5px}
+    .hero .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .hero .badges span{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:700}
+    .group-title{margin:38px 0 14px;font-size:21px;display:flex;align-items:center;gap:10px}
+    .group-title .chip{font-size:12px;font-weight:800;background:#4f46e5;color:#fff;padding:4px 11px;border-radius:99px}
+    .group-title .chip.teal{background:#0d9488}
+    .group-title .chip.amber{background:#d97706}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px 26px;margin-bottom:18px;box-shadow:0 4px 14px rgba(15,23,42,.05);scroll-margin-top:18px}
+    .card h2{margin:0 0 4px;font-size:21px}
+    .card h2 .pts{font-size:12px;vertical-align:middle;background:#eef2ff;color:#4338ca;font-weight:800;padding:3px 10px;border-radius:99px;margin-left:8px;white-space:nowrap}
+    .card h4{margin:18px 0 7px;font-size:14.5px;color:#312e81}
+    .card h4:first-of-type{margin-top:12px}
+    .card p,.card li{font-size:14.5px;color:#1e293b}
+    .card ul,.card ol{padding-left:22px;margin:6px 0}
+    .card li{margin:3px 0}
+    blockquote.def{margin:10px 0;padding:13px 17px;background:#eef2ff;border-left:5px solid #4f46e5;border-radius:0 12px 12px 0;font-size:14.5px;line-height:1.65;color:#1e293b}
+    .piege{margin-top:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px;font-size:13.5px;line-height:1.6}
+    .piege b{color:#92400e}
+    .ok{margin-top:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 16px;font-size:13.5px;line-height:1.6}
+    .ok b{color:#166534}
+    table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px}
+    th,td{border:1px solid #e2e8f0;padding:8px 11px;text-align:left;vertical-align:top}
+    th{background:#eef2ff;color:#3730a3}
+    tr:nth-child(even) td{background:#f8fafc}
+    code{background:#eef2ff;color:#3730a3;padding:1px 6px;border-radius:6px;font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+    pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.55;font-family:ui-monospace,Menlo,Consolas,monospace;margin:10px 0}
+    .checks{list-style:none;padding-left:2px}
+    .checks li{padding-left:4px}
+    .foot{text-align:center;color:#64748b;font-size:13px;margin-top:30px}
+    .topbtn{position:fixed;right:18px;bottom:18px;background:#4f46e5;color:#fff;font-weight:800;font-size:13px;padding:11px 16px;border-radius:99px;box-shadow:0 8px 20px rgba(15,23,42,.25)}
+    .topbtn:hover{text-decoration:none;background:#4338ca}
+    @media (max-width:920px){
+      .layout{flex-direction:column}
+      .side{position:static;width:100%;height:auto;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:14px 16px}
+      .side .brand{width:100%}
+      .side .sub{width:100%;margin-bottom:6px}
+      .side h3{width:100%;margin:10px 0 4px}
+      .side a.link{display:inline-block;padding:5px 9px;background:rgba(255,255,255,.08)}
+      .side a.home{width:auto;margin-top:10px}
+      .main{padding:18px 14px 60px}
+      .card{padding:20px 16px}
+    }
+    @media print{
+      .side,.topbtn{display:none}
+      body{background:#fff}
+      .card{box-shadow:none;break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ===== Menu latéral ===== -->
+  <aside class="side">
+    <a class="brand" href="../">🎓 Tech2025</a>
+    <p class="sub">📚 Révision express — Concours des Technologues 2026</p>
+
+    <h3>🎯 Avant l'examen</h3>
+    <a class="link" href="#strategie">Stratégie le jour J</a>
+    <a class="link" href="#plan">Plan de révision express</a>
+
+    <h3>📝 Jour 1 · Épreuve écrite (6 h)</h3>
+    <a class="link" href="#j1-algo">Algorithmique · Backtracking</a>
+    <a class="link" href="#j1-linux">Linux &amp; Shell</a>
+    <a class="link" href="#j1-synchro">Synchronisation</a>
+    <a class="link" href="#j1-cpu">CPU vs GPU</a>
+    <a class="link" href="#j1-bdd">Bases de données &amp; SQL</a>
+    <a class="link" href="#j1-reseau">Réseaux &amp; Sécurité</a>
+    <a class="link" href="#j1-devops">IA &amp; DevOps (Jour 1)</a>
+
+    <h3>🛠️ Jour 2 · Épreuve d'application (8 h)</h3>
+    <a class="link" href="#j2-uml">UML</a>
+    <a class="link" href="#j2-java">Java · POO · JDBC · Patterns</a>
+    <a class="link" href="#j2-scrum">Scrum</a>
+    <a class="link" href="#j2-sql">SQL · PL/SQL · NoSQL</a>
+    <a class="link" href="#j2-ia">IA &amp; Reporting · KPI</a>
+    <a class="link" href="#j2-cloud">Réseaux · DevOps · Cloud</a>
+
+    <h3>🚀 Aujourd'hui en ISET</h3>
+    <a class="link" href="#actuel">Sujets actuels à connaître</a>
+    <a class="link" href="#checklist">Checklist finale « les yeux fermés »</a>
+
+    <a class="home" href="../jour1/">📅 Jour 1 — dashboard (75/75)</a>
+    <a class="home alt" href="../jour2/">📅 Jour 2 — dashboard (56/56)</a>
+  </aside>
+
+  <!-- ===== Contenu ===== -->
+  <main class="main">
+    <div class="hero">
+      <h1>🎯 Révision express — les 2 jours en un coup d'œil</h1>
+      <p>Chaque fiche ci-dessous = <strong>la définition à savoir écrire</strong>, <strong>le résumé du cours</strong>, <strong>la logique de résolution</strong> (la méthode qui marche à tous les coups) et <strong>les pièges</strong> qui font perdre des points. Construit à partir des corrections complètes du Jour 1 (écrite 2025) et du Jour 2 (application « Channel Manager »). Imprime cette page pour réviser hors ligne !</p>
+      <div class="badges"><span>⏱️ Jour 1 · 6 h · 100 pts</span><span>⏱️ Jour 2 · 8 h · 200 pts</span><span>📚 13 fiches de cours</span><span>✅ À relire la veille au soir</span></div>
+    </div>
+
+    <!-- ============ STRATÉGIE ============ -->
+    <div class="card" id="strategie">
+      <h2>🎯 Stratégie le jour J — les 2 examens</h2>
+      <blockquote class="def"><strong>L'idée directrice :</strong> un concours se gagne à la <b>gestion du temps et aux points faciles</b>, pas sur la question héroïque. Lis tout, commence par ce que tu maîtrises, et ne reste jamais bloqué plus de quelques minutes sur une question.</blockquote>
+      <h4>⏱️ Gestion du temps (règle des points)</h4>
+      <ul>
+        <li><b>Jour 1 — 6 h pour 100 points</b> ≈ <b>3,5 min par point</b> : l'Algo (24 pts) ≈ 55 min, Archis/Systèmes (24 pts) ≈ 55 min, BDD (20 pts) ≈ 45 min, Réseaux/Sécu (20 pts) ≈ 45 min, IA/DevOps (12 pts) ≈ 30 min. Garde 20 min de relecture.</li>
+        <li><b>Jour 2 — 8 h pour 200 points</b> ≈ <b>2,4 min par point</b> : ne t'attarde pas sur les diagrammes dessinés à la perfection — un schéma <b>complet et lisible</b> (acteurs, flèches numérotées, alt/opt) vaut plus qu'un dessin parfait inachevé.</li>
+        <li>Premières 10-15 min : <b>survole tout le sujet</b>, note mentalement les questions faciles, attaque-les en premier (effet boule de neige positif).</li>
+      </ul>
+      <h4>✍️ Comment répondre pour maximiser les points</h4>
+      <ul>
+        <li><b>Questions de définition :</b> 2-3 phrases nettes + un exemple. Le correcteur cherche des <b>mots-clés</b> (ex. « retour en arrière », « étape par étape »).</li>
+        <li><b>Questions de code :</b> toujours les <b>garde-fous</b> (null, négatifs), des noms de variables clairs, et les commentaires qui expliquent la logique — le code commenté rapporte même partiellement juste.</li>
+        <li><b>QCM (Jour 2, B1.2) :</b> réponds <b>d'abord</b>, puis justifie en 2 lignes avec un mini-exemple de code. Ce sont les points les plus rapides du sujet.</li>
+        <li><b>Calculs (réseaux, revenus) :</b> écris la <b>formule</b>, remplace les valeurs, donne le résultat <b>avec l'unité</b> (Gb/s, Mpps, nuits × prix). Une formule juste sans résultat final = la moitié des points.</li>
+        <li>Si tu bloques : écris ce que tu sais (définition, structure du code, formule), passe à la suite, reviens à la fin. <b>Une copie blanche = 0, une copie partielle = des points.</b></li>
+      </ul>
+      <h4>🧠 Le fil rouge des 2 jours</h4>
+      <p>Presque toutes les questions des deux jours suivent le même schéma : <b>définir → appliquer la méthode → vérifier les cas limites</b>. La « logique » de chaque fiche ci-dessous est exactement ce schéma décliné par section. Si tu connais les 13 logiques, tu couvres l'essentiel du programme tombé en 2025 — et celui de 2026 sera très probablement une <b>variation sur les mêmes thèmes</b> (le concours recycle les familles de questions avec des contextes différents).</p>
+    </div>
+
+    <div class="card" id="plan">
+      <h2>🗓️ Plan de révision express — la veille au soir</h2>
+      <table>
+        <tr><th style="width:22%">Bloc (par priorité)</th><th>À relire / refaire à la main</th><th style="width:16%">Durée conseillée</th></tr>
+        <tr><td><strong>1 · Algo + Java</strong> (cœur des 2 jours)</td><td>Backtracking N-Reines (écrire Safe + Solve de mémoire), <code>capaciteChambreOk</code> + combinaisons, Singleton, `HotelDAO`. Refaire l'exemple STD {1,3,1,2,1,2,0,1}.</td><td>45 min</td></tr>
+        <tr><td><strong>2 · BDD</strong> (SQL des 2 jours)</td><td>2FN + spécialisation, les 5 patrons SQL (TOP N par GROUP BY, ≥3 partenaires = COUNT DISTINCT, EXCEPT, revenu nuits×prix), <code>$elemMatch</code>, agrégations Mongo.</td><td>40 min</td></tr>
+        <tr><td><strong>3 · Réseaux/Sécu + Sys</strong></td><td>Sous-réseaux (2^n, taille de bloc), ordre des ACL (premier match), IDS vs IPS, pipeline Linux awk/sort/sed, sémaphores (ordre lock/release), tableau CPU vs GPU.</td><td>40 min</td></tr>
+        <tr><td><strong>4 · UML + Scrum</strong></td><td>5 diagrammes et leurs ingrédients (include/extend, alt/opt, cardinalités, états finaux, nœuds), US + INVEST, 4 événements Scrum + durées, burndown.</td><td>30 min</td></tr>
+        <tr><td><strong>5 · IA/DevOps/Reporting</strong></td><td>CRISP-DM (6 phases), classification vs régression, overfitting (signe + 2 remèdes), pourquoi pas l'accuracy (F1/rappel), KPI RevPAR/ADR formules, pipeline CI/CD 8 étapes.</td><td>30 min</td></tr>
+        <tr><td><strong>6 · Sujets actuels ISET</strong></td><td>Survole la fiche « Aujourd'hui en ISET » : web, mobile, cloud/conteneurs, ML, sécurité — définitions de base au cas où.</td><td>15 min</td></tr>
+      </table>
+      <div class="piege">⚠️ <b>Ne révise pas passivement :</b> pour chaque bloc, <b>écris</b> (une fonction, une requête, un petit tableau) plutôt que relire. Le jour J, la main doit connaître les gestes.</div>
+    </div>
+
+    <!-- ============ JOUR 1 ============ -->
+    <h3 class="group-title"><span class="chip">📝 JOUR 1</span> Épreuve écrite — Sciences et Techniques Informatiques (6 h · 100 pts)</h3>
+
+    <div class="card" id="j1-algo">
+      <h2>🧩 Algorithmique — Backtracking &amp; N-Reines <span class="pts">24 pts</span></h2>
+      <blockquote class="def"><strong>Définition :</strong> le <b>backtracking</b> (« retour en arrière ») est une recherche exhaustive intelligente : on construit la solution <b>étape par étape</b> ; à chaque étape on essaie un candidat, s'il est compatible on avance (souvent par récursivité), sinon on <b>annule le dernier choix</b> et on essaie le suivant. Épuisement des possibilités d'une étape = on remonte à l'étape précédente.</blockquote>
+      <h4>🧠 Résumé du cours</h4>
+      <ul>
+        <li><b>Modèle N-Reines :</b> placer N reines sur échiquier N×N, une par ligne, sans conflit ligne / colonne / diagonale. La solution = un tableau <code>board[row] = colonne</code> (convention du sujet).</li>
+        <li><b>Condition de diagonale (à connaître par cœur) :</b> deux reines (r1,c1) et (r2,c2) sont en conflit diagonal ⟺ <code>abs(r1-r2) == abs(c1-c2)</code>.</li>
+        <li><b>Safe(row, col) :</b> vérifier colonne libre + les deux diagonales montantes. Coût <b>O(N)</b> (on compare au plus aux N lignes déjà placées).</li>
+        <li><b>Espace :</b> O(N) (le tableau board + la pile de récursion de profondeur N).</li>
+        <li><b>Temps pire cas naïf :</b> O(N × N!) — N! permutations de colonnes × O(N) par vérification Safe.</li>
+        <li><b>Optimisation célèbre :</b> tableaux booléens <code>colOcc[col]</code>, <code>diag1[row-col+N]</code>, <code>diag2[row+col]</code> → Safe en <b>O(1)</b> → complexité totale O(N!).</li>
+        <li><b>Résultats types :</b> N=3 → 0 solution ; N=4 → [2,4,1,3] (et sa symétrique) ; N=6 → [2,4,6,1,3,5]…</li>
+        <li><b>Version répartie :</b> MapReduce — le <b>Master</b> découpe les choix de la 1ʳᵉ ligne, les <b>Workers</b> comptent les solutions de leur sous-arbre, le <b>Reducer/agrégateur</b> somme les compteurs.</li>
+      </ul>
+      <h4>🔁 La logique (méthode en 4 temps)</h4>
+      <ol>
+        <li><b>Essayer :</b> pour la ligne courante, tester chaque colonne candidate.</li>
+        <li><b>Vérifier :</b> Safe() — la candidate est-elle compatible avec les reines déjà placées ?</li>
+        <li><b>Avancer :</b> placer, récursion sur la ligne suivante.</li>
+        <li><b>Annuler :</b> si impasse, <code>board[row] ← 0</code> (remettre à zéro <b>avant</b> de remonter), essayer la colonne suivante.</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> oublier « annuler = remettre board[row] à 0 » ; confondre complexité spatiale O(N) et temporelle O(N×N!) ; pour la diagonale, donner la formule avec <code>abs</code> des <b>deux</b> différences. Référence complète : <a href="../jour1/#/algo/n-reines/q01">Jour 1 · Algo Q01–Q10</a>.</div>
+    </div>
+
+    <div class="card" id="j1-linux">
+      <h2>🐧 Linux &amp; Shell — traitement de texte en ligne de commande <span class="pts">5 pts</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> un <b>pipe</b> <code>|</code> envoie la sortie d'une commande vers l'entrée d'une autre (chaînage d'outils simples = philosophie Unix). Une <b>redirection</b> <code>&gt;</code> écrit dans un fichier, <code>-i</code> modifie le fichier en place. Les <b>droits d'exécution</b> (<code>chmod +x</code>) autorisent à lancer un script directement (<code>./script.sh</code>).</blockquote>
+      <h4>🧠 Résumé du cours (les 5 gestes)</h4>
+      <ul>
+        <li><b>Filtrer + extraire la 1ʳᵉ colonne</b> (ignorer commentaires et lignes vides) : <code>awk '!/^[[:space:]]*#/ &amp;&amp; NF&gt;0 {print $1}' /etc/services</code></li>
+        <li><b>Trier + dédupliquer :</b> <code>sort | uniq</code> deux commandes — ou <code>sort -u -o fichier</code> (tri + unique + écriture).</li>
+        <li><b>Supprimer les lignes vides</b> (sécurisé : espaces/tabs inclus) : <code>sed -i '/^[[:space:]]*$/d' fichier</code></li>
+        <li><b>Compter les lignes + tester :</b> <code>nb=$(wc -l &lt; fichier)</code> puis <code>if [ "$nb" -gt 0 ]</code>…</li>
+        <li><b>Rendre exécutable et lancer :</b> <code>chmod +x script.sh</code> puis <code>./script.sh</code></li>
+      </ul>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li>Traduire la consigne française en <b>opérations élémentaires</b> : filtrer → extraire → trier → nettoyer → compter.</li>
+        <li>Choisir l'outil adapté : <code>awk</code> = colonnes/conditions, <code>sed</code> = suppression/substitution ligne à ligne, <code>sort/uniq</code> = tri/dédoublonnage, <code>wc -l</code> = comptage.</li>
+        <li>Assembler en <b>pipeline</b> plutôt qu'en fichier temporaire à chaque étape.</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> oublier les quotes autour du programme awk/sed ; tester une chaîne avec <code>=</code> au lieu d'un entier avec <code>-gt</code> ; lancer <code>./script</code> sans <code>chmod +x</code> (« Permission denied »). Référence : <a href="../jour1/#/archi/script-linux/q01">Jour 1 · Script Linux Q01–Q05</a>.</div>
+    </div>
+
+    <div class="card" id="j1-synchro">
+      <h2>🚦 Synchronisation — sémaphores, inter-blocage, famine <span class="pts">2 pts</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> une <b>section critique</b> est une zone de code partagée qu'un seul processus à la fois peut exécuter. Un <b>sémaphore</b> est un compteur protégé : <i>acquérir</i> (P) le décrémente et bloque si 0 ; <i>libérer</i> (V) l'incrémente. <b>Inter-blocage (deadlock)</b> = chaque processus attend une ressource détenue par un autre, en cycle. <b>Famine (starvation)</b> = un processus attend indéfiniment faute d'équité.</blockquote>
+      <h4>🧠 Résumé du cours (robots du sujet)</h4>
+      <ul>
+        <li>Problème : des robots se partagent des <b>segments</b> (AB, BC, BD…) — un segment = une ressource exclusive.</li>
+        <li>Solution type : un sémaphore par segment initialisé à <b>1</b> ; acquérir le segment courant → traverser → <b>libérer le segment courant</b> → acquérir le suivant.</li>
+        <li>Avancer en libérant <i>avant</i> d'acquérir le suivant = le robot ne détient <b>jamais que 0 ou 1 segment à la fois</b>.</li>
+      </ul>
+      <h4>🔁 La logique (les 4 conditions du deadlock)</h4>
+      <ol>
+        <li>Le deadlock exige <b>4 conditions simultanées</b> : exclusion mutuelle, détention-attente (<i>hold-and-wait</i>), pas de préemption, attente circulaire.</li>
+        <li>La solution « libérer avant d'acquérir » <b>casse le hold-and-wait</b> → pas d'inter-blocage possible.</li>
+        <li>La <b>famine</b> reste possible : sans politique d'équité (FIFO), un robot peut être retardé indéfiniment par d'autres plus rapides.</li>
+      </ol>
+      <div class="piege">⚠️ <b>Piège :</b> « pas de famine » et « pas de deadlock » ne sont <b>pas</b> synonymes — on peut éviter l'inter-blocage tout en laissant un processus mourir de faim. Référence : <a href="../jour1/#/archi/synchronisation/q06">Jour 1 · Synchro Q06–Q07</a>.</div>
+    </div>
+
+    <div class="card" id="j1-cpu">
+      <h2>⚙️ CPU vs GPU — latence contre débit <span class="pts">15 pts</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> un <b>CPU</b> optimise la <b>latence</b> (finir vite une tâche séquentielle : caches larges L1/L2/L3, prédiction de branchement, quelques cœurs puissants). Un <b>GPU</b> optimise le <b>débit</b> (traiter massivement de données en parallèle : des milliers de cœurs simples, caches volontairement <b>petits</b>, latence masquée par la multitude de threads prêts). <b>SIMT</b> (Single Instruction, Multiple Threads) : les threads d'un <b>warp</b> (32) exécutent la même instruction en lockstep — un « SIMD géant ».</blockquote>
+      <h4>🧠 Résumé du cours (15 questions = 1 seul tableau mental)</h4>
+      <table>
+        <tr><th style="width:24%">Critère</th><th>CPU</th><th>GPU</th></tr>
+        <tr><td>Cible</td><td>Latence minimale, séquentiel</td><td>Débit maximal, parallélisme de données</td></tr>
+        <tr><td>Caches</td><td>Grands et hiérarchisés (L1/L2/L3)</td><td>Petits, sacrifiés au profit des ALU et registres (256 Ko de registres/SM)</td></tr>
+        <tr><td>Fréquence</td><td>Élevée (boost, TDP par cœur généreux)</td><td>Basse (TDP réparti sur des milliers d'unités)</td></tr>
+        <tr><td>Threads</td><td>Matériels, OS, coûteux à créer</td><td>Logiciels, éphémères, créés par millions à bas coût</td></tr>
+        <tr><td>Point faible</td><td>Calculs massivement parallèles réguliers (lent)</td><td>Accès aléatoires sans localité : la <b>coalescence</b> est détruite → transactions mémoire gaspillées</td></tr>
+        <tr><td>Mémoire</td><td>L1 privé cohérent</td><td>L1 privé <b>non cohérent</b> entre SM → passage obligé par L2 pour partager</td></tr>
+        <tr><td>Registres</td><td>Abondants relativement</td><td><b>Ressource limitante</b> : trop de registres/thread = <i>register spill</i> (déborde en mémoire locale lente)</td></tr>
+      </table>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li>Identifier la nature du problème : <b>séquentiel/branchant</b> → CPU ; <b>données massives et régulières</b> → GPU.</li>
+        <li>Justifier par le compromis : le GPU échange la <b>latence unitaire</b> (masquée par les warps) contre le <b>débit global</b>.</li>
+        <li>Vérifier les conditions : localité mémoire (coalescence), taille des transferts hôte–GPU (préférer <code>pinned memory</code> + asynchrone), pression des registres.</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> « GPU a des gros caches » (FAUX — c'est l'inverse) ; « fréquence GPU basse = GPU lent » (non : c'est le débit total qui compte) ; oublier que les transferts CPU↔GPU (bus PCIe) peuvent coûter plus cher que le calcul lui-même. Référence : <a href="../jour1/#/archi/cpu-gpu/q08">Jour 1 · CPU/GPU Q08–Q22</a>.</div>
+    </div>
+
+    <div class="card" id="j1-bdd">
+      <h2>🗄️ Bases de données — normalisation, SQL avancé, NoSQL <span class="pts">20 pts</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> une <b>dépendance fonctionnelle</b> X→Y signifie que X détermine Y. <b>1FN</b> = pas de valeurs composées/répétées ; <b>2FN</b> = 1FN + aucune dépendance <b>partielle</b> (un attribut non-clé qui ne dépend que d'une partie de la clé composée) ; <b>3FN</b> = 2FN + aucune dépendance <b>transitive</b>. Une <b>jointure</b> combine les lignes de deux tables sur une clé commune.</blockquote>
+      <h4>🧠 Résumé du cours</h4>
+      <ul>
+        <li><b>Diagnostic 2FN :</b> chercher les attributs qui ne dépendent que d'<i>une partie</i> de la PK (ex. <code>id_visite→date</code>, <code>id_visiteur→email</code>) → éclater en tables mère + tables filles.</li>
+        <li><b>Spécialisation/ héritage :</b> table mère (attributs communs + type) + sous-tables par spécialité, <b>PK = FK composite</b>, contrainte <code>CHECK</code> pour garantir l'exclusivité du type.</li>
+        <li><b>SQL de base à maîtriser :</b> <code>JOIN … GROUP BY … HAVING</code> (comptages par groupe filtrés), sous-requêtes corrélées (comparer à une moyenne), <code>FULL OUTER JOIN</code> (lister aussi les absents, ex. statuts actif/expiré/sans site), <b>division relationnelle</b> (ceux qui ont TOUT : requêtes EXCEPT l'existant).</li>
+        <li><b>Performance :</b> <b>vue matérialisée</b> pour les agrégats répétés (rafraîchie la nuit) ; <b>index composite couvrant</b> sur les colonnes de jointure + filtre <i>sargables</i> (éviter les fonctions sur les colonnes comparées) ; <b>partition pruning</b> par date.</li>
+        <li><b>Sauvegarde :</b> complète + incrémentielle + journaux (<b>WAL</b>) = <b>PITR</b> (restauration à un instant T) ; règle <b>3-2-1</b> ; restauration <b>sélective</b> des seules données perdues sur une base de test.</li>
+        <li><b>Hybride :</b> relationnel pour l'intégrité + <b>JSONB</b> indexé <b>GIN</b> pour l'attributaire/variable ; <b>MongoDB</b> quand le document entier est l'unité atomique (fiche d'entité unique, lecture d'un bloc).</li>
+      </ul>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li><b>Normaliser :</b> lister les dépendances → repérer partielles (2FN) et transitives (3FN) → éclater.</li>
+        <li><b>Requêter :</b> identifier l'entité pivot → jointures → <code>GROUP BY</code> l'entité demandée → <code>HAVING</code> pour filtrer les groupes.</li>
+        <li><b>Performance :</b> que coûte la requête ? (jointure sans index ? filtre non sargable ? agrégat répété → vue matérialisée)</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> oublier <code>DISTINCT</code> dans un comptage d'entités différentes ; filtrer les groupes avec <code>WHERE</code> au lieu de <code>HAVING</code> ; proposer une vue matérialisée pour une donnée temps réel (elle serait périmée). Référence : <a href="../jour1/#/bdd/sna/q01">Jour 1 · BDD SNA Q01–Q15</a>.</div>
+    </div>
+
+    <div class="card" id="j1-reseau">
+      <h2>🌐 Réseaux &amp; Sécurité — VLAN, ACL, IDS/IPS <span class="pts">20 pts</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> un <b>VLAN</b> segmente un réseau commuté en domaines de diffusion virtuels (802.1Q : étiquette/trame 4 octets, VID 12 bits ; VLAN natif = non étiqueté, doit être identique aux deux bouts). Un <b>trunk</b> transporte plusieurs VLANs ; un port <b>access</b> n'en transporte qu'un. <b>NAT/PAT</b> traduit les adresses privées en publiques. Une <b>ACL</b> est une liste de règles évaluées <b>dans l'ordre, premier match gagne</b>. <b>IDS</b> = détecte et alerte (hors bande) ; <b>IPS</b> = bloque en ligne (inline).</blockquote>
+      <h4>🧠 Résumé du cours</h4>
+      <ul>
+        <li><b>Calculs de capacité :</b> trame minimale Ethernet = 64 o + 20 o d'overhead (préambule+IFG) = 84 o → 1 Gb/s ≈ <b>1,488 Mpps</b> ; débit maxi d'un switch = ports × vitesse (×2 en full-duplex).</li>
+        <li><b>Adressage :</b> découper un /23 en 8 blocs /26 (62 hôtes utiles, broadcast = base + 63) ; passerelle = <b>dernière adresse utile</b> (base + 62).</li>
+        <li><b>MAC learning :</b> le switch apprend <code>MAC source → port</code> ; MAC de destination inconnue → <b>flooding</b> dans le VLAN seulement.</li>
+        <li><b>ACL Cisco :</b> étendue = source <b>et</b> destination (+ port/protocole) ; standard = source seule → insuffisante dès qu'il faut filtrer <i>qui parle à qui, sur quel service</i>. <b>Le <code>deny any any</b> en fin de liste</b> (en premier = il tue toutes les règles suivantes).</li>
+        <li><b>Défense :</b> IDS en DMZ = angle mort sur LAN↔serveurs → ajouter un <b>pare-feu interne</b> et/ou un <b>2ᵉ IPS inline</b> entre le LAN et le segment serveurs. Vulnérabilités types : RDP/3389 exposé, flux directs non filtrés vers les BD.</li>
+        <li><b>Zero Trust :</b> ne jamais faire confiance par défaut (même « à l'intérieur »), vérifier <b>chaque</b> accès, micro-segmenter pour contenir une compromission.</li>
+      </ul>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li><b>Réseau :</b> partir de l'adressage (plage → bloc → passerelle) puis du routage (qui est la route par défaut ?).</li>
+        <li><b>VLAN :</b> à chaque liaison, demander « quels VLANs doivent passer ? » → trunk là où c'est plusieurs, access là où c'est un.</li>
+        <li><b>Sécurité :</b> mapper les flux (source → destination : port) → bloquer les flux interdits en fin d'ACL → placer les sondes <b>là où elles voient le trafic</b> (inline pour bloquer).</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> ACL standard pour filtrer une destination (impossible par construction) ; <code>deny</code> général en premier ; oublier que <b>le DHCP peut vivre sur le pare-feu</b> (VLANIF) et pas seulement sur un serveur ; broadcast = base+63 pour un /26. Référence : <a href="../jour1/#/reseaux/p1/q01">Jour 1 · Réseaux Q01–Q11</a> + <a href="../jour1/#/reseaux/p2/q12">Sécurité Q12–Q20</a>.</div>
+    </div>
+
+    <div class="card" id="j1-devops">
+      <h2>🤖 IA &amp; DevOps (Jour 1) — CI/CD, MLOps, détection d'anomalies <span class="pts">12 pts</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> <b>CI/CD</b> = intégration/livraison continues : à chaque commit, tests automatiques puis build et déploiement automatisés. <b>MLOps</b> = appliquer ces pratiques aux modèles ML (versionnage des données <i>et</i> du modèle, traçabilité). <b>Apprentissage non supervisé</b> = apprendre à partir de données <b>sans étiquettes</b> (ici : modéliser le comportement « normal », les anomalies sont ce qui s'en écarte).</blockquote>
+      <h4>🧠 Résumé du cours</h4>
+      <ul>
+        <li><b>Pipeline type :</b> commit → checkout + environnement → <code>pytest</code> → build (artefact + modèle versionné) → merge protégé → déploiement staging/prod → monitoring / rollback.</li>
+        <li><b>Job bloquant :</b> <code>deploy needs: test</code> + déclencheurs <code>on: [push, pull_request]</code> — si les tests échouent, rien ne se déploie.</li>
+        <li><b>Traçabilité ML :</b> MLflow (paramètres/métriques du modèle) + DVC (versions des données) + lockfile + seeds fixes + SHA du commit → on peut <b>reproduire</b> n'importe quel modèle.</li>
+        <li><b>Test unitaire :</b> vérifier le comportement d'une fonction isolée (ex. <code>preprocess</code> : bonnes colonnes, bonnes valeurs, cas limite <code>requests=0</code>).</li>
+        <li><b>Détection d'anomalies :</b> non supervisé (Isolation Forest, One-Class SVM) ; évaluation par <b>F1</b> et <b>PR-AUC</b> (jamais l'accuracy : classes rares) ; toujours rapporter la <b>matrice de confusion</b>.</li>
+      </ul>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li><b>DevOps :</b> quel événement déclenche ? quelles étapes bloquent ? où est la preuve que ça marche (tests) ?</li>
+        <li><b>Code :</b> chercher les <b>chemins en dur</b>, le <b>rechargement répété du modèle</b>, les <b>mutations d'entrée</b> sans validation — proposer injection/mock.</li>
+        <li><b>ML :</b> étiquettes disponibles ? → supervisé. Sinon → non supervisé. Puis : métrique adaptée à la rareté des classes.</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> évaluer un détecteur d'anomalies avec l'accuracy ; confondre test unitaire (une fonction) et test d'intégration (<code>predict_anomaly()</code> de bout en bout) ; oublier <code>needs</code> qui rend le job de déploiement dépendant des tests. Référence : <a href="../jour1/#/ia-devops/ia/q01">Jour 1 · IA/DevOps Q01–Q08</a>.</div>
+    </div>
+
+    <!-- ============ JOUR 2 ============ -->
+    <h3 class="group-title"><span class="chip teal">🛠️ JOUR 2</span> Épreuve d'application — étude de cas « Channel Manager » (8 h · 200 pts)</h3>
+
+    <div class="card" id="j2-uml">
+      <h2>📐 UML — les 5 diagrammes à savoir produire <span class="pts">Partie 1A</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> <b>cas d'utilisation</b> = fonction vue par un <b>acteur</b> (rôle externe) ; <code>&lt;&lt;include&gt;&gt;</code> = étape toujours incluse, <code>&lt;&lt;extend&gt;&gt;</code> = étape optionnelle sous condition. <b>Diagramme de séquences :</b> messages entre <i>lifelines</i> (lignes de vie), fragments <code>alt</code> (choix) / <code>opt</code> (optionnel). <b>Diagramme de classes :</b> classes + associations + <b>multiplicités</b>. <b>États-transitions :</b> états, événements, gardes [conditions], actions, <b>états finaux</b>. <b>Déploiement :</b> nœuds matériels/logiciels et artefacts.</blockquote>
+      <h4>🧠 Résumé du cours (les ingrédients qui rapportent)</h4>
+      <ul>
+        <li><b>Cas d'utilisation :</b> acteurs + cas + include/extend <b>ET</b> description textuelle complète (acteurs, préconditions, objectif, postconditions, scénario principal numéroté, alternatifs, exceptions).</li>
+        <li><b>Séquences :</b> participants réalistes (acteur, API, contrôleur, BD, systèmes tiers), messages numérotés, bloc <code>alt</code> disponible/indisponible, bloc <code>opt</code> annulation.</li>
+        <li><b>Classes :</b> ne pas oublier la <b>classe-association</b> pour les relations *—* (Contrat—PlanTarifaire) ; distinguer <i>Chambre</i> (physique) et <i>TypeChambre</i> (catégorie vendue) ; composition TypeChambre→Chambre.</li>
+        <li><b>États :</b> état initial, transitions avec <b>garde</b> (« selon politique d'annulation du contrat : gratuite ≥ 48 h ») et <b>actions</b> (maj stock + diffusion OTA) ; finaux = Annulée / Terminée / No-Show.</li>
+        <li><b>Déploiement :</b> navigateur → API Gateway → serveur applicatif (micro-services) → BD relationnelle répliquée + NoSQL + file de messages → connecteurs OTA. Protocoles : HTTPS/REST, JDBC, AMQP/Kafka.</li>
+      </ul>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li>Lire le contexte → <b>qui</b> (acteurs) → <b>quoi</b> (cas) → <b>dans quel ordre</b> (scénario).</li>
+        <li>Pour chaque diagramme, cocher ses ingrédients obligatoires (ci-dessus) avant de dessiner.</li>
+        <li>Terminer par les <b>cas limites</b> : indisponible, annulation, échec de synchronisation.</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> description textuelle incomplète (oublier pré/postconditions) ; séquence sans branche alt ; états sans actions de sortie. Référence : <a href="../jour2/#/modelisation/uml/q01">Jour 2 · UML Q01–Q05</a>.</div>
+    </div>
+
+    <div class="card" id="j2-java">
+      <h2>☕ Java — POO, JDBC et patterns <span class="pts">Partie 1B</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> <b>architecture en couches</b> : <code>model</code> (entités), <code>dao</code> (accès données JDBC), <code>service</code> (logique métier), <code>utils</code> (transverse), <code>application</code> (point d'entrée). <b>Singleton</b> = une seule instance (constructeur privé + attribut statique + <code>getInstance()</code>). <b>Strategy</b> = encapsuler des algorithmes interchangeables derrière une interface. <b>Template Method</b> = squelette fixe dans la classe abstraite, étapes variables dans les sous-classes.</blockquote>
+      <h4>🧠 Résumé du cours</h4>
+      <ul>
+        <li><b>Capacité d'un type de chambre :</b> tableau <code>capacites[8]</code> = [totMin, totMax, adMin, adMax, enfMin, enfMax, bébéMin, bébéMax] → tester <b>chaque catégorie ET le total</b>. Exemple STD {1,3,1,2,1,2,0,1} : (2A,1E,1B) refusé car total 4 &gt; 3 ; combinaisons valides = (1,1,0), (1,1,1), (1,2,0), (2,1,0).</li>
+        <li><b>Revenu :</b> <code>nuits × (adultes×prixAdulte + enfants×prixEnfant + bébés×prixBébé)</code>, uniquement réservations <code>Terminée</code> de l'hôtel ; prix retrouvé via le plan tarifaire du contrat (arrangement de la réservation).</li>
+        <li><b>JDBC propre :</b> <code>PreparedStatement</code> (= anti-injection SQL), <code>RETURN_GENERATED_KEYS</code> pour récupérer l'id, mapping <code>ResultSet</code> ligne → objet, fermer les ressources (ou try-with-resources).</li>
+        <li><b>Les 3 réponses QCM à connaître :</b> duplication de notifications → <b>classe abstraite/méthode template</b> ; modes de calcul tarifaire → <b>Strategy</b> (<code>TarifStrategy</code>) ; contrat commun des DAO → <b>interface générique</b> <code>GenericDAO&lt;T&gt;</code> (save/findById/findAll/update/delete).</li>
+        <li><b>Ordre des sauvegardes (FK) :</b> hôtel → type → arrangement/plan → partenaire → contrat (+plan lié) → réservation.</li>
+      </ul>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li><b>Code métier :</b> garde-fous (null/négatifs) → bornes/catégories → cas limite → retour.</li>
+        <li><b>Design :</b> face à « plusieurs variantes / éviter la duplication / sans modifier l'existant » → pattern (héritage template ou Strategy ou interface générique) + mini-exemple.</li>
+        <li><b>JDBC :</b> SQL préparé → liaison des paramètres → exécution → mapping → fermeture.</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> oublier le contrôle du <b>total</b> dans les capacités ; comparer des chaînes avec <code>==</code> au lieu de <code>equals</code> ; SQL concaténé (injection) au lieu de <code>PreparedStatement</code>. Référence : <a href="../jour2/#/modelisation/java/q01">Jour 2 · Java Q01–Q07</a> + <a href="../jour2/#/modelisation/oo/q01">QCM OO</a>.</div>
+    </div>
+
+    <div class="card" id="j2-scrum">
+      <h2>🏃 Scrum — rôles, User Stories, événements, burndown <span class="pts">30 pts</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> <b>Product Owner</b> = voix des parties prenantes : il formule/valide les User Stories et <b>priorise</b> le Product Backlog (le « quoi »). <b>Équipe de développement</b> = estime et réalise (le « comment »). <b>Scrum Master</b> = sert l'équipe, lève les obstacles. <b>User Story :</b> « En tant que…, je veux…, afin de… ». <b>INVEST :</b> Indépendante, Négociable, Valorisée, Estimable, Small, Testable. <b>Definition of Done :</b> accord d'équipe sur « quand est-ce fini » (code revu, tests verts, déployé, validé).</blockquote>
+      <h4>🧠 Résumé du cours</h4>
+      <table>
+        <tr><th>Événement</th><th>Durée max (sprint 1 mois)</th><th>Rôle express</th></tr>
+        <tr><td><strong>Sprint Planning</strong></td><td>8 h</td><td>Choisir le Sprint Goal + les US du sprint (PO propose, équipe estime/décide du comment).</td></tr>
+        <tr><td><strong>Daily Scrum</strong></td><td>15 min / jour</td><td>Hier / Aujourd'hui / Obstacle — synchronisation de l'équipe.</td></tr>
+        <tr><td><strong>Sprint Review</strong></td><td>4 h</td><td>Démo de l'incrément aux parties prenantes ; le PO valide et ajuste le backlog.</td></tr>
+        <tr><td><strong>Sprint Retrospective</strong></td><td>3 h</td><td>Amélioration continue : ce qui a marché / à changer → plan d'actions.</td></tr>
+      </table>
+      <ul>
+        <li><b>Besoin brut critiquable :</b> « visibilité complète et instantanée » = pas d'acteur explicite, pas de « afin de », trop gros (non estimable), non testable (rien de mesurable) → découper en petites US avec valeur.</li>
+        <li><b>Burndown :</b> axe vertical = travail <b>restant</b> ; ajout de scope en cours de sprint = <b>saut vertical ascendant</b> de la courbe. Ce n'est un échec que si le <b>Sprint Goal</b> est manqué → réaction : transparence, décider avec le PO (remplacer/reporter), protéger l'objectif et la qualité.</li>
+      </ul>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li><b>Qui décide ?</b> Priorité/valeur → PO. Estimation/réalisation → équipe. Obstacles/processus → SM.</li>
+        <li><b>Rédiger une US :</b> format exact + passer INVEST lettre par lettre avec une justification concrète par critère.</li>
+        <li><b>Événement :</b> participants + durée + décideur + exemple lié au contexte.</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> attribuer la priorité à l'équipe (c'est le PO) ; confondre DoD (équipe) et critères d'acceptation (US) ; « échec du sprint » dès qu'il y a un ajout (non : seul le Sprint Goal compte). Référence : <a href="../jour2/#/projet/scrum/q01">Jour 2 · Scrum Q01–Q05</a>.</div>
+    </div>
+
+    <div class="card" id="j2-sql">
+      <h2>🗄️ SQL / PL-SQL / NoSQL — écrire les requêtes <span class="pts">40 pts</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> une <b>fonction cataloguée</b> (stored function) vit en base et se réutilise dans des requêtes SQL. <b>PL/SQL</b> ajoute variables, <code>IF</code> et blocs <code>EXCEPTION</code> (<code>NO_DATA_FOUND</code>, exceptions personnalisées via <code>RAISE_APPLICATION_ERROR</code>). <b>MongoDB</b> manipule des <b>collections de documents</b> (JSON) : <code>find</code> pour filtrer, <code>aggregate</code> = pipeline d'étapes (<code>$match</code>, <code>$group</code>, <code>$sort</code>, <code>$limit</code>, <code>$project</code>).</blockquote>
+      <h4>🧠 Résumé du cours (les patrons de requêtes)</h4>
+      <ul>
+        <li><b>Top N par groupe :</b> <code>JOIN → GROUP BY → COUNT(*) → ORDER BY nb DESC → LIMIT 3</code>.</li>
+        <li><b>« Au moins 3 partenaires différents » :</b> <code>GROUP BY hôtel HAVING COUNT(DISTINCT partenaire) &gt;= 3</code>.</li>
+        <li><b>Revenu :</b> <code>SUM((date_fin − date_debut) × (adultes×prixA + enfants×prixE + bébés×prixB))</code>, état <code>'Terminée'</code>, jointure par l'arrangement de la réservation.</li>
+        <li><b>Ensembliste :</b> <code>SELECT … All Inclusive EXCEPT SELECT … Demi Pension</code> (Oracle : <code>MINUS</code>) = « A et jamais B ».</li>
+        <li><b>Fonction PL/SQL :</b> paramètres → contrôles d'entrée (exception personnalisée) → <code>SELECT … INTO</code> (exception <code>NO_DATA_FOUND</code> traitée) → calcul → <code>RETURN</code> ; <code>NVL(SUM(...),0)</code> pour renvoyer 0 plutôt que NULL.</li>
+        <li><b>MongoDB :</b> <code>{categorie: {$gte: 4}}</code> ; projection à travers un tableau <code>"types_chambres.nom_type_chambre": 1</code> ; <b><code>$elemMatch</code></b> = les conditions doivent tenir sur le <b>même élément</b> du tableau ; TOP 3 = <code>$group → $sort: -1 → $limit: 3</code>.</li>
+      </ul>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li>Identifier l'<b>entité comptée/groupée</b> → <code>GROUP BY</code> dessus.</li>
+        <li>Suivre les <b>FK</b> pour relier les tables nécessaires (jamais de jointure inventée).</li>
+        <li>Filtrer <b>avant</b> agrégation = <code>WHERE</code> ; filtrer les <b>groupes</b> = <code>HAVING</code>.</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> oublier <code>DISTINCT</code> sur les partenaires ; conditions Mongo sur des éléments différents d'un tableau (omettre <code>$elemMatch</code>) ; fonction sans gestion de <code>NO_DATA_FOUND</code>. Référence : <a href="../jour2/#/bdd/sql/q01">Jour 2 · SQL/PL-SQL/NoSQL</a>.</div>
+    </div>
+
+    <div class="card" id="j2-ia">
+      <h2>🤖 IA &amp; Reporting — prédire, évaluer, piloter <span class="pts">30 pts</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> <b>classification supervisée binaire</b> = prédire une étiquette (2 classes) à partir d'exemples étiquetés — ici <code>annulée = 1 / maintenue = 0</code>. <b>Surapprentissage (overfitting)</b> = le modèle mémorise le train (erreur faible) mais échoue sur du neuf (erreur élevée). <b>CRISP-DM</b> = cycle en 6 phases : compréhension du métier → des données → préparation → modélisation → évaluation → déploiement. <b>RevPAR</b> = revenu par chambre <i>disponible</i> = ADR × taux d'occupation.</blockquote>
+      <h4>🧠 Résumé du cours</h4>
+      <ul>
+        <li><b>Nettoyage :</b> valeurs manquantes (imputation), doublons, incohérences (arrivée avant réservation), outliers, harmonisation des formats/catégories.</li>
+        <li><b>Transformer :</b> dates → <b>délai réservation→arrivée</b> (très prédictif), catégories → one-hot, échelles → normalisation ; éviter la <b>fuite de données</b> (variables connues seulement après).</li>
+        <li><b>Modèle adapté (tabulaire, cible binaire) :</b> <b>Random Forest</b> — pas la régression linéaire (valeur continue), pas K-means (non supervisé), pas un DNN (surdimensionné, boîte noire).</li>
+        <li><b>Évaluation honnête :</b> jeu de <b>test jamais vu</b> (split stratifié ~80/20, ou validation croisée) — évaluer sur le train = optimisme trompeur.</li>
+        <li><b>Classes rares (12 % d'annulations) :</b> l'<b>accuracy ment</b> (« toujours non » = 88 %) → préférer <b>rappel</b> (détecter les vraies annulations — prioritaire ici), <b>précision</b>, <b>F1</b> / PR-AUC + matrice de confusion.</li>
+        <li><b>KPI hôteliers :</b> taux d'occupation = vendues/disponibles ×100 (temps réel, courbes) ; ADR = CA hébergement/chambres vendues (quotidien, barres) ; RevPAR = CA/disponibles (quotidien, courbes) ; part de vente directe (hebdo/mensuel, anneau par canal).</li>
+      </ul>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li><b>Type de données ?</b> étiquettes connues → supervisé ; sortie catégorie → classification ; nombre de classes → binaire.</li>
+        <li><b>Erreur train ≪ erreur test ?</b> → overfitting → plus de données / validation croisée / régularisation / modèle plus simple.</li>
+        <li><b>Indicateur :</b> volume (compter : nb réservations) vs valeur (monnaie : revenu) — les deux sont nécessaires (volume sans prix trompe, prix sans volume aveugle).</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> « temps de chargement du site » présenté comme KPI métier (c'est technique) ; accuracy sur classes rares ; K-means pour prédire une étiquette. Référence : <a href="../jour2/#/ia/ia-ml/q01">Jour 2 · IA Q01–Q10</a> + <a href="../jour2/#/ia/reporting/q01">Reporting Q01–Q06</a>.</div>
+    </div>
+
+    <div class="card" id="j2-cloud">
+      <h2>☁️ Réseaux · DevOps · Cloud — synchroniser sans casser <span class="pts">20 pts</span></h2>
+      <blockquote class="def"><strong>Définitions :</strong> un <b>Channel Manager</b> synchronise chambres/tarifs/réservations entre un hôtel et ses OTA en temps réel. <b>Micro-services</b> = petits services autonomes (code + BD propres) déployés indépendamment. <b>CI/CD</b> = chaîne automatisée commit → tests → build → déploiement. <b>RPO/RTO</b> = perte de données max tolérée / délai max de reprise. <b>3-2-1</b> = 3 copies, 2 supports, 1 hors site.</blockquote>
+      <h4>🧠 Résumé du cours</h4>
+      <ul>
+        <li><b>4 contraintes réseau :</b> latence (→ surbooking si propagation lente), bande passante/volumétrie, disponibilité/fiabilité (coupures → désync, files de rejeu), sécurité/confidentialité (données clients).</li>
+        <li><b>Technos :</b> protocoles sécurisés <b>HTTPS/TLS</b>, VPN/IPsec ; standards API <b>REST/JSON</b> (+OpenAPI) et <b>SOAP/XML</b> (OpenTravel/HTNG, héritage OTA) ; temps réel <b>webhooks + Kafka/RabbitMQ</b>, WebSocket, CDN.</li>
+        <li><b>Disponibilité des données :</b> réplication BD (failover), sauvegardes + <b>PITR</b> testées (3-2-1), haute dispo (cluster, load balancing, multi-AZ), supervision/alertes + plan de reprise chiffré (RPO/RTO).</li>
+        <li><b>Micro-services cloud :</b> API Gateway, services par domaine (catalogue, tarifs, contrats, réservations, sync OTA), une BD par service, message broker, découverte de services, Docker/Kubernetes, Prometheus/Grafana.</li>
+        <li><b>Pipeline CI/CD (8 étapes) :</b> commit/PR → build → tests auto → qualité/sécurité (SonarQube/SAST) → image Docker versionnée → staging + E2E → production (blue/green, canary) → monitoring + rollback.</li>
+        <li><b>3 risques sécu :</b> fuite de données perso/paiement (RGPD, PCI-DSS → chiffrement) ; compromission de comptes/clés API (→ MFA, OAuth2, rotation) ; abus d'API/injection/DoS (→ WAF, rate limiting, PreparedStatement).</li>
+      </ul>
+      <h4>🔁 La logique</h4>
+      <ol>
+        <li><b>Réseau :</b> nommer la contrainte → son impact <i>métier</i> (surbooking, désync, perte de vente).</li>
+        <li><b>Disponibilité :</b> pour chaque mesure → <b>risque</b> couvert → <b>contre-mesure</b> concrète.</li>
+        <li><b>DevOps :</b> à chaque étape → outils → point critique → risque si erreur.</li>
+      </ol>
+      <div class="piege">⚠️ <b>Pièges :</b> réponse générique « il faut sécuriser » sans risque ni contre-mesure précise ; pipeline décrit sans les risques par étape. Référence : <a href="../jour2/#/reseaux/cloud/q01">Jour 2 · Réseaux/DevOps Q01–Q07</a>.</div>
+    </div>
+
+    <!-- ============ ACTUEL ISET ============ -->
+    <h3 class="group-title"><span class="chip amber">🚀 AUJOURD'HUI EN ISET</span> Les sujets enseignés en 2025/2026 — à connaître en plus des anciens sujets</h3>
+
+    <div class="card" id="actuel">
+      <h2>🎓 Ce que les ISET enseignent aujourd'hui (et qui peut tomber)</h2>
+      <p>Les licences actuelles des ISET (Informatique de Gestion, Technologie de l'Informatique — parcours DSI, RSI, Multimédia &amp; Web) ont évolué : à côté des classiques (algo, BDD, réseaux, POO), les programmes récents ajoutent <b>web, mobile, cloud, IA/ML, sécurité et data</b>. Voici les sujets « chauds » avec la définition minimale à savoir écrire si une question tombe dessus :</p>
+      <table>
+        <tr><th style="width:24%">Sujet actuel</th><th>Ce qu'il faut savoir (définition courte)</th><th style="width:26%">Logique / lien concours</th></tr>
+        <tr><td><strong>Algorithmique avancée &amp; structures de données</strong> (graphes, recherche opérationnelle)</td><td>Arbres, graphes (parcours DFS/BFS, plus court chemin), piles/files, tris ; complexités O(n log n) etc. La <b>RO</b> optimise des choix sous contraintes (emplois du temps, tournées).</td><td>Même famille que le backtracking du Jour 1 : récursion + exploration d'espace d'états. Savoir calculer une complexité.</td></tr>
+        <tr><td><strong>Programmation web 1 &amp; 2</strong> (HTML/CSS/JS, frameworks)</td><td>Front-end (HTML structure, CSS mise en forme, JS dynamisme) vs back-end (serveur, API REST) ; architecture client-serveur, requêtes HTTP, JSON. Frameworks (Spring, Laravel, Angular/React…) = éviter de réinventer la plomberie.</td><td>Le Channel Manager du Jour 2 est une plateforme web : si 2026 change de contexte (ex. e-commerce), les concepts client/serveur + REST restent.</td></tr>
+        <tr><td><strong>Développement mobile</strong></td><td>Applications natives (Android/Kotlin, iOS/Swift), hybrides (Flutter/React Native) ou web responsive ; contraintes : écrans, capteurs, offline-first, publication stores.</td><td>Même logique métier qu'une appli web, plus les contraintes d'appareil et de connectivité.</td></tr>
+        <tr><td><strong>Big Data &amp; Cloud</strong> (intro)</td><td><b>Cloud</b> = ressources (serveurs, BD, stockage) louées à la demande, élastiques et payées à l'usage (IaaS/PaaS/SaaS). <b>Big Data</b> = traiter des volumes/velocité/variété que les SGBD classiques ne gèrent pas (Hadoop/Spark, NoSQL).</td><td>Déjà présent Jour 2 (micro-services cloud, Docker/K8s) : savoir définir IaaS/PaaS/SaaS et les avantages (scalabilité, coût, HA).</td></tr>
+        <tr><td><strong>IA · Machine Learning · Fouille de données</strong></td><td>Apprentissage supervisé/non supervisé, arbres de décision/forêts, clustering ; <b>fouille de données</b> = découvrir des règles/patterns (associations) dans de gros volumes ; <b>BI</b> = entrepôts de données (data warehouse) + tableaux de bord décisionnels.</td><td>Prolonge les parties IA des 2 jours : CRISP-DM, overfitting, métriques F1 — mêmes définitions attendues.</td></tr>
+        <tr><td><strong>Sécurité IT (fondamentaux)</strong></td><td>Confidentialité-intégrité-disponibilité (CID), authentification/autorisation, chiffrement, pare-feu, VPN, hygiène (mots de passe, mises à jour), notions RGPD.</td><td>Prolonge Jour 1 (ACL, IDS/IPS, Zero Trust) et Jour 2 (risques Channel Manager) : toujours raisonner <i>risque → conséquence → contre-mesure</i>.</td></tr>
+        <tr><td><strong>POO avancée &amp; frameworks de gestion</strong></td><td>Héritage/polymorphisme/interfaces en profondeur, <b>design patterns</b> (Strategy, Singleton…), frameworks d'apps de gestion (ERP), architecture logicielle (MVC, couches).</td><td>Exactement les QCM du Jour 2 (B1.2) : patterns + interfaces génériques + architecture en couches.</td></tr>
+        <tr><td><strong>Génie logiciel &amp; gestion de projet</strong> (AGL)</td><td>Cycle de vie logiciel, UML, Scrum/agile, tests (unitaires→E2E), qualité, refactoring ; ERP/SCM = intégrer les processus de l'entreprise dans un progiciel.</td><td>Prolonge Jour 2 Scrum/UML : rôles, événements, INVEST reviennent sous d'autres contextes (ERP, SCM…).</td></tr>
+        <tr><td><strong>Systèmes &amp; réseaux « communicants »</strong></td><td>Systèmes d'exploitation (processus, mémoire, fichiers), administration réseaux/systèmes, virtualisation, services distribués.</td><td>Prolonge la partie Sys/Réseaux du Jour 1 (Linux, sémaphores, VLAN) : définitions de base + commandes.</td></tr>
+      </table>
+      <div class="ok">✅ <b>Le bon réflexe :</b> le concours est construit sur le programme officiel des matières — les thèmes des 2 jours corrigés (algo, systèmes, BDD, réseaux, UML/Java, Scrum, IA, DevOps) <b>sont le cœur du programme</b>. Les sujets « actuels » ci-dessus sont la <b>profondeur à ajouter</b> : définitions courtes + un avantage + un risque suffisent pour ne pas être pris au dépourvu.<br><span style="color:#475569">Référence : programmes de licence des ISET (Informatique de Gestion / Technologie de l'Informatique) publiés par les établissements du réseau DGET.</span></div>
+    </div>
+
+    <!-- ============ CHECKLIST ============ -->
+    <div class="card" id="checklist">
+      <h2>✅ Checklist finale — « je sais refaire les yeux fermés »</h2>
+      <p>Coche mentalement : si une ligne te bloque, rouvre la fiche correspondante (liens dans chaque fiche) et refais-la <b>à la main</b>.</p>
+      <h4>Jour 1</h4>
+      <ul class="checks">
+        <li>☐ Écrire <code>Safe</code> + <code>SolveNQueens</code> de mémoire, expliquer le « board[row] ← 0 »</li>
+        <li>☐ Formule diagonale avec <code>abs</code> ; complexités O(N) / O(N×N!) / O(N!) optimisée</li>
+        <li>☐ Pipeline Linux : awk (filtrer+1ʳᵉ colonne) → sort -u → sed (lignes vides) → wc -l → chmod +x</li>
+        <li>☐ Sémaphores robots : libérer-avant-acquérir ; pourquoi pas de deadlock, famine possible</li>
+        <li>☐ Tableau CPU vs GPU (caches, fréquence, SIMT/warp, registres/spill, coalescence, L2)</li>
+        <li>☐ Diagnostiquer une dépendance partielle (2FN) et éclater la table ; spécialisation PK=FK + CHECK</li>
+        <li>☐ Patrons SQL : GROUP BY/HAVING COUNT(DISTINCT), division EXCEPT, FULL OUTER JOIN, sous-requête corrélée</li>
+        <li>☐ /23 → /26 : 8 blocs, 62 hôtes, passerelle = base+62, broadcast = base+63</li>
+        <li>☐ ACL : étendue vs standard, ordre premier-match, deny final ; IDS (alerter) vs IPS (bloquer)</li>
+        <li>☐ CI/CD bloquant (<code>needs</code>), MLflow/DVC traçabilité, métriques F1/PR-AUC (pas l'accuracy)</li>
+      </ul>
+      <h4>Jour 2</h4>
+      <ul class="checks">
+        <li>☐ Cas d'utilisation : acteurs + include/extend + description complète (pré/post, scénario, exceptions)</li>
+        <li>☐ Séquence avec alt/opt ; classes avec classe-association + multiplicités ; états avec gardes + finaux</li>
+        <li>☐ <code>capaciteChambreOk</code> (+ total !) et combinaisons (exemple STD : 4 triplets)</li>
+        <li>☐ Singleton <code>DBConnection</code> (3 ingrédients) ; <code>HotelDAO</code> PreparedStatement + RETURN_GENERATED_KEYS</li>
+        <li>☐ QCM patterns : Template Method (héritage), Strategy (tarifs), GenericDAO&lt;T&gt; (DAO)</li>
+        <li>☐ US au format + INVEST ; PO priorise / équipe estime ; 4 événements + durées ; burndown (saut ↑)</li>
+        <li>☐ SQL : TOP N, COUNT(DISTINCT) ≥ 3, revenu nuits×prix, EXCEPT ; PL/SQL exceptions NO_DATA_FOUND</li>
+        <li>☐ Mongo : <code>$gte</code>, projection tableau, <code>$elemMatch</code>, agrégation TOP 3 ($group/$sort/$limit)</li>
+        <li>☐ CRISP-DM 6 phases ; classification binaire ; overfitting (signe + remèdes) ; F1/rappel</li>
+        <li>☐ KPI : occupation, ADR, RevPAR (= ADR × occupation), part directe — formules + fréquences + graphiques</li>
+        <li>☐ CI/CD 8 étapes avec risque par étape ; micro-services (Gateway, broker, K8s) ; 3 risques sécu</li>
+      </ul>
+      <div class="ok">🎯 <b>Dernier conseil :</b> la veille, dors. Une mémoire reposée vaut mieux qu'une heure de bachotage à 3 h du matin. Demain : lis tout le sujet, attaque les points faciles, écris proprement — et reviens cocher cette checklist après chaque jour d'épreuve. <b>Bon courage, tu as corrigé 131 questions : tu connais déjà le terrain. 💪</b></div>
+    </div>
+
+    <p class="foot">📚 Page de révision construite à partir des corrections complètes : <a href="../jour1/">Jour 1 (75/75)</a> · <a href="../jour2/">Jour 2 (56/56)</a> — Concours des Technologues, préparation 2026. Imprime-la (Ctrl+P) pour réviser hors ligne.</p>
+  </main>
+</div>
+<a class="topbtn" href="#strategie">↑ Stratégie</a>
+</body>
+</html>
